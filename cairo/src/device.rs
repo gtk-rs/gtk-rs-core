@@ -381,7 +381,7 @@ gvalue_impl!(
 impl Clone for Device {
     #[inline]
     fn clone(&self) -> Device {
-        unsafe { Self::from_raw_none(ffi::cairo_device_reference(self.0.as_ptr())) }
+        unsafe { Self::from_raw_none(self.0.as_ptr()) }
     }
 }
 
