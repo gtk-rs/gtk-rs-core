@@ -5,6 +5,15 @@
 use crate::ffi;
 use glib::{prelude::*, translate::*};
 
+#[doc(alias = "pango_cairo_context_get_font_options")]
+pub fn context_get_font_options(context: &pango::Context) -> Option<cairo::FontOptions> {
+    unsafe {
+        from_glib_none(ffi::pango_cairo_context_get_font_options(
+            context.to_glib_none().0,
+        ))
+    }
+}
+
 #[doc(alias = "pango_cairo_context_get_resolution")]
 pub fn context_get_resolution(context: &pango::Context) -> f64 {
     unsafe { ffi::pango_cairo_context_get_resolution(context.to_glib_none().0) }
