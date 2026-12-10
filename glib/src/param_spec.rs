@@ -277,6 +277,13 @@ impl ParamSpec {
     //    unsafe { TODO: call gobject_ffi::g_param_spec_set_qdata_full() }
     //}
 
+    fn with_build_hooks(self, hooks: BuildHooks) -> Self {
+        for hook in hooks {
+            hook(&self);
+        }
+        self
+    }
+
     //pub fn steal_qdata(&self, quark: /*Ignored*/glib::Quark) -> /*Unimplemented*/Option<Fundamental: Pointer> {
     //    unsafe { TODO: call gobject_ffi::g_param_spec_steal_qdata() }
     //}
@@ -600,6 +607,13 @@ pub trait ParamSpecBuilderExt<'a>: Sized {
     fn set_flags(&mut self, flags: crate::ParamFlags);
     /// Implementation detail.
     fn current_flags(&self) -> crate::ParamFlags;
+    /// Adds a function that `build()` calls with the built [`ParamSpec`].
+    ///
+    /// This is used by downstream crates to provide additional functionality to param spec
+    /// builders and should never be called from user code.
+    ///
+    /// Hooks are called in the order they were added.
+    fn add_build_hook(&mut self, hook: impl FnOnce(&ParamSpec) + 'static);
 
     /// By default, the nickname of its redirect target will be used if it has one.
     /// Otherwise, `self.name` will be used.
@@ -671,6 +685,8 @@ pub trait ParamSpecBuilderExt<'a>: Sized {
     }
 }
 
+type BuildHooks = Vec<Box<dyn FnOnce(&ParamSpec)>>;
+
 macro_rules! define_builder {
     (@constructors $rust_type:ident, $alias:literal, $builder_type:ident $(($($req_ident:ident: $req_ty:ty,)*))?) => {
         impl<'a> $builder_type<'a> {
@@ -704,6 +720,9 @@ macro_rules! define_builder {
             fn current_flags(&self) -> crate::ParamFlags {
                 self.flags
             }
+            fn add_build_hook(&mut self, hook: impl FnOnce(&ParamSpec) + 'static) {
+                self.build_hooks.push(Box::new(hook));
+            }
         }
     };
     (
@@ -719,6 +738,7 @@ macro_rules! define_builder {
             nick: Option<&'a str>,
             blurb: Option<&'a str>,
             flags: crate::ParamFlags,
+            build_hooks: BuildHooks,
             $($field_id: Option<$field_ty>),*
         }
         impl<'a> $builder_type<'a> {
@@ -744,6 +764,7 @@ macro_rules! define_builder {
                         ,)*
                         self.flags
                     )
+                        .with_build_hooks(self.build_hooks)
                 }
             }
         }
@@ -1150,6 +1171,7 @@ pub struct ParamSpecEnumBuilder<'a, T: StaticType + FromGlib<i32> + IntoGlib<Gli
     nick: Option<&'a str>,
     blurb: Option<&'a str>,
     flags: crate::ParamFlags,
+    build_hooks: BuildHooks,
     default_value: T,
 }
 
@@ -1163,6 +1185,7 @@ impl<'a, T: StaticType + FromGlib<i32> + IntoGlib<GlibType = i32>> ParamSpecEnum
             nick: None,
             blurb: None,
             flags: crate::ParamFlags::default(),
+            build_hooks: Vec::new(),
             default_value,
         }
     }
@@ -1183,6 +1206,7 @@ impl<'a, T: StaticType + FromGlib<i32> + IntoGlib<GlibType = i32>> ParamSpecEnum
                 self.default_value.into_glib(),
                 self.flags,
             )
+            .with_build_hooks(self.build_hooks)
         }
     }
 }
@@ -1201,6 +1225,9 @@ impl<'a, T: StaticType + FromGlib<i32> + IntoGlib<GlibType = i32>>
     }
     fn current_flags(&self) -> crate::ParamFlags {
         self.flags
+    }
+    fn add_build_hook(&mut self, hook: impl FnOnce(&ParamSpec) + 'static) {
+        self.build_hooks.push(Box::new(hook));
     }
 }
 
@@ -1286,6 +1313,7 @@ pub struct ParamSpecFlagsBuilder<'a, T: StaticType + FromGlib<u32> + IntoGlib<Gl
     nick: Option<&'a str>,
     blurb: Option<&'a str>,
     flags: crate::ParamFlags,
+    build_hooks: BuildHooks,
     default_value: T,
 }
 
@@ -1300,6 +1328,7 @@ impl<'a, T: StaticType + FromGlib<u32> + IntoGlib<GlibType = u32>> ParamSpecFlag
                 nick: None,
                 blurb: None,
                 flags: crate::ParamFlags::default(),
+                build_hooks: Vec::new(),
                 default_value: from_glib(0),
             }
         }
@@ -1322,6 +1351,7 @@ impl<'a, T: StaticType + FromGlib<u32> + IntoGlib<GlibType = u32>> ParamSpecFlag
                 self.default_value.into_glib(),
                 self.flags,
             )
+            .with_build_hooks(self.build_hooks)
         }
     }
 }
@@ -1340,6 +1370,9 @@ impl<'a, T: StaticType + FromGlib<u32> + IntoGlib<GlibType = u32>>
     }
     fn current_flags(&self) -> crate::ParamFlags {
         self.flags
+    }
+    fn add_build_hook(&mut self, hook: impl FnOnce(&ParamSpec) + 'static) {
+        self.build_hooks.push(Box::new(hook));
     }
 }
 
@@ -1456,6 +1489,7 @@ pub struct ParamSpecStringBuilder<'a> {
     nick: Option<&'a str>,
     blurb: Option<&'a str>,
     flags: crate::ParamFlags,
+    build_hooks: BuildHooks,
     default_value: Option<&'a str>,
 }
 
@@ -1467,6 +1501,7 @@ impl<'a> ParamSpecStringBuilder<'a> {
             nick: None,
             blurb: None,
             flags: crate::ParamFlags::default(),
+            build_hooks: Vec::new(),
             default_value: None,
         }
     }
@@ -1487,6 +1522,7 @@ impl<'a> ParamSpecStringBuilder<'a> {
                 self.default_value,
                 self.flags,
             )
+            .with_build_hooks(self.build_hooks)
         }
     }
 }
@@ -1503,6 +1539,9 @@ impl<'a> crate::prelude::ParamSpecBuilderExt<'a> for ParamSpecStringBuilder<'a> 
     }
     fn current_flags(&self) -> crate::ParamFlags {
         self.flags
+    }
+    fn add_build_hook(&mut self, hook: impl FnOnce(&ParamSpec) + 'static) {
+        self.build_hooks.push(Box::new(hook));
     }
 }
 
@@ -1591,6 +1630,7 @@ pub struct ParamSpecBoxedBuilder<'a, T: StaticType> {
     nick: Option<&'a str>,
     blurb: Option<&'a str>,
     flags: crate::ParamFlags,
+    build_hooks: BuildHooks,
     phantom: std::marker::PhantomData<T>,
 }
 
@@ -1603,6 +1643,7 @@ impl<'a, T: StaticType> ParamSpecBoxedBuilder<'a, T> {
             nick: None,
             blurb: None,
             flags: crate::ParamFlags::default(),
+            build_hooks: Vec::new(),
             phantom: Default::default(),
         }
     }
@@ -1617,6 +1658,7 @@ impl<'a, T: StaticType> ParamSpecBoxedBuilder<'a, T> {
                 T::static_type(),
                 self.flags,
             )
+            .with_build_hooks(self.build_hooks)
         }
     }
 }
@@ -1633,6 +1675,9 @@ impl<'a, T: StaticType> crate::prelude::ParamSpecBuilderExt<'a> for ParamSpecBox
     }
     fn current_flags(&self) -> crate::ParamFlags {
         self.flags
+    }
+    fn add_build_hook(&mut self, hook: impl FnOnce(&ParamSpec) + 'static) {
+        self.build_hooks.push(Box::new(hook));
     }
 }
 
@@ -1750,6 +1795,7 @@ pub struct ParamSpecValueArrayBuilder<'a> {
     nick: Option<&'a str>,
     blurb: Option<&'a str>,
     flags: crate::ParamFlags,
+    build_hooks: BuildHooks,
     element_spec: Option<&'a ParamSpec>,
 }
 
@@ -1761,6 +1807,7 @@ impl<'a> ParamSpecValueArrayBuilder<'a> {
             nick: None,
             blurb: None,
             flags: crate::ParamFlags::default(),
+            build_hooks: Vec::new(),
             element_spec: None,
         }
     }
@@ -1781,6 +1828,7 @@ impl<'a> ParamSpecValueArrayBuilder<'a> {
                 self.element_spec,
                 self.flags,
             )
+            .with_build_hooks(self.build_hooks)
         }
     }
 }
@@ -1797,6 +1845,9 @@ impl<'a> crate::prelude::ParamSpecBuilderExt<'a> for ParamSpecValueArrayBuilder<
     }
     fn current_flags(&self) -> crate::ParamFlags {
         self.flags
+    }
+    fn add_build_hook(&mut self, hook: impl FnOnce(&ParamSpec) + 'static) {
+        self.build_hooks.push(Box::new(hook));
     }
 }
 
@@ -1847,6 +1898,7 @@ pub struct ParamSpecObjectBuilder<'a, T: StaticType> {
     nick: Option<&'a str>,
     blurb: Option<&'a str>,
     flags: crate::ParamFlags,
+    build_hooks: BuildHooks,
     phantom: std::marker::PhantomData<T>,
 }
 
@@ -1859,6 +1911,7 @@ impl<'a, T: StaticType> ParamSpecObjectBuilder<'a, T> {
             nick: None,
             blurb: None,
             flags: crate::ParamFlags::default(),
+            build_hooks: Vec::new(),
             phantom: Default::default(),
         }
     }
@@ -1873,6 +1926,7 @@ impl<'a, T: StaticType> ParamSpecObjectBuilder<'a, T> {
                 T::static_type(),
                 self.flags,
             )
+            .with_build_hooks(self.build_hooks)
         }
     }
 }
@@ -1889,6 +1943,9 @@ impl<'a, T: StaticType> crate::prelude::ParamSpecBuilderExt<'a> for ParamSpecObj
     }
     fn current_flags(&self) -> crate::ParamFlags {
         self.flags
+    }
+    fn add_build_hook(&mut self, hook: impl FnOnce(&ParamSpec) + 'static) {
+        self.build_hooks.push(Box::new(hook));
     }
 }
 
@@ -2116,6 +2173,7 @@ pub struct ParamSpecVariantBuilder<'a> {
     nick: Option<&'a str>,
     blurb: Option<&'a str>,
     flags: crate::ParamFlags,
+    build_hooks: BuildHooks,
     type_: &'a crate::VariantTy,
     default_value: Option<&'a crate::Variant>,
 }
@@ -2128,6 +2186,7 @@ impl<'a> ParamSpecVariantBuilder<'a> {
             nick: None,
             blurb: None,
             flags: crate::ParamFlags::default(),
+            build_hooks: Vec::new(),
             type_,
             default_value: None,
         }
@@ -2150,6 +2209,7 @@ impl<'a> ParamSpecVariantBuilder<'a> {
                 self.default_value,
                 self.flags,
             )
+            .with_build_hooks(self.build_hooks)
         }
     }
 }
@@ -2166,6 +2226,9 @@ impl<'a> crate::prelude::ParamSpecBuilderExt<'a> for ParamSpecVariantBuilder<'a>
     }
     fn current_flags(&self) -> crate::ParamFlags {
         self.flags
+    }
+    fn add_build_hook(&mut self, hook: impl FnOnce(&ParamSpec) + 'static) {
+        self.build_hooks.push(Box::new(hook));
     }
 }
 
@@ -2393,6 +2456,24 @@ mod tests {
             pspec.flags(),
             ParamFlags::READWRITE | ParamFlags::EXPLICIT_NOTIFY
         );
+    }
+
+    #[test]
+    fn test_param_spec_builder_build_hook() {
+        use std::sync::{Arc, Mutex};
+
+        let calls = Arc::new(Mutex::new(Vec::new()));
+        let mut builder = ParamSpecBoolean::builder("name");
+        for id in 0..2 {
+            let calls = calls.clone();
+            builder.add_build_hook(move |pspec| {
+                assert_eq!(pspec.name(), "name");
+                calls.lock().unwrap().push(id);
+            });
+        }
+        assert!(calls.lock().unwrap().is_empty());
+        let _pspec = builder.build();
+        assert_eq!(*calls.lock().unwrap(), [0, 1]);
     }
 
     #[test]
