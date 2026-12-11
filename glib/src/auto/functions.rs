@@ -6,10 +6,8 @@
 #[cfg_attr(docsrs, doc(cfg(feature = "v2_66")))]
 use crate::FileSetContentsFlags;
 use crate::{
-    Bytes, ChecksumType, Error, FileTest, FormatSizeFlags, Pid, Source, SpawnFlags, UserDirectory,
-    ffi, translate::*,
+    Bytes, ChecksumType, Error, FileTest, FormatSizeFlags, Source, UserDirectory, ffi, translate::*,
 };
-use std::boxed::Box as Box_;
 
 #[doc(alias = "g_access")]
 pub fn access(filename: impl AsRef<std::path::Path>, mode: i32) -> i32 {
@@ -641,54 +639,6 @@ pub fn shell_unquote(
 #[doc(alias = "g_spaced_primes_closest")]
 pub fn spaced_primes_closest(num: u32) -> u32 {
     unsafe { ffi::g_spaced_primes_closest(num) }
-}
-
-#[doc(alias = "g_spawn_async")]
-pub fn spawn_async(
-    working_directory: Option<impl AsRef<std::path::Path>>,
-    argv: &[&std::path::Path],
-    envp: &[&std::path::Path],
-    flags: SpawnFlags,
-    child_setup: Option<Box_<dyn FnOnce() + 'static>>,
-) -> Result<Pid, crate::Error> {
-    let child_setup_data: Box_<Option<Box_<dyn FnOnce() + 'static>>> = Box_::new(child_setup);
-    unsafe extern "C" fn child_setup_func(data: ffi::gpointer) {
-        unsafe {
-            let callback = Box_::from_raw(data as *mut Option<Box_<dyn FnOnce() + 'static>>);
-            let callback = (*callback).expect("cannot get closure...");
-            callback()
-        }
-    }
-    let child_setup = if child_setup_data.is_some() {
-        Some(child_setup_func as _)
-    } else {
-        None
-    };
-    let super_callback0: Box_<Option<Box_<dyn FnOnce() + 'static>>> = child_setup_data;
-    unsafe {
-        let mut child_pid = std::mem::MaybeUninit::uninit();
-        let mut error = std::ptr::null_mut();
-        let is_ok = ffi::g_spawn_async(
-            working_directory
-                .as_ref()
-                .map(|p| p.as_ref())
-                .to_glib_none()
-                .0,
-            argv.to_glib_none().0,
-            envp.to_glib_none().0,
-            flags.into_glib(),
-            child_setup,
-            Box_::into_raw(super_callback0) as *mut _,
-            child_pid.as_mut_ptr(),
-            &mut error,
-        );
-        debug_assert_eq!(is_ok == crate::ffi::GFALSE, !error.is_null());
-        if error.is_null() {
-            Ok(from_glib(child_pid.assume_init()))
-        } else {
-            Err(from_glib_full(error))
-        }
-    }
 }
 
 //#[cfg(feature = "v2_68")]
