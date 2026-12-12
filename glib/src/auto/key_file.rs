@@ -27,7 +27,7 @@ impl KeyFile {
         &self,
         group_name: Option<&str>,
         key: Option<&str>,
-    ) -> Result<crate::GString, crate::Error> {
+    ) -> Result<Option<crate::GString>, crate::Error> {
         unsafe {
             let mut error = std::ptr::null_mut();
             let ret = ffi::g_key_file_get_comment(
