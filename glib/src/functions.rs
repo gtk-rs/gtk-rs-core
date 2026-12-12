@@ -1,7 +1,6 @@
 // Take a look at the license at the top of the repository in the LICENSE file.
 
 pub use crate::auto::functions::*;
-#[cfg(not(windows))]
 use std::boxed::Box as Box_;
 #[cfg(not(windows))]
 use std::mem;
@@ -16,8 +15,56 @@ use std::ptr;
 // #[cfg(feature = "v2_58")]
 // use std::os::windows::io::AsRawHandle;
 use crate::{ChecksumType, GStr, ffi, translate::*};
-#[cfg(not(windows))]
 use crate::{Error, Pid, SpawnFlags};
+
+#[doc(alias = "g_spawn_async")]
+pub fn spawn_async(
+    working_directory: Option<impl AsRef<std::path::Path>>,
+    argv: &[&std::path::Path],
+    envp: &[&std::path::Path],
+    flags: SpawnFlags,
+    child_setup: Option<Box_<dyn FnOnce() + 'static>>,
+) -> Result<Pid, Error> {
+    let child_setup_data: Box_<Option<Box_<dyn FnOnce() + 'static>>> = Box_::new(child_setup);
+    unsafe extern "C" fn child_setup_func(data: ffi::gpointer) {
+        unsafe {
+            Box_::from_raw(data as *mut Option<Box_<dyn FnOnce() + 'static>>)
+                .take()
+                .expect("cannot get closure...")()
+        }
+    }
+    let child_setup = if child_setup_data.is_some() {
+        Some(child_setup_func as _)
+    } else {
+        None
+    };
+    let super_callback0 = Box_::into_raw(child_setup_data);
+    unsafe {
+        let mut child_pid = std::mem::MaybeUninit::uninit();
+        let mut error = ptr::null_mut();
+        let is_ok = ffi::g_spawn_async(
+            working_directory
+                .as_ref()
+                .map(|p| p.as_ref())
+                .to_glib_none()
+                .0,
+            argv.to_glib_none().0,
+            envp.to_glib_none().0,
+            flags.into_glib(),
+            child_setup,
+            super_callback0 as ffi::gpointer,
+            child_pid.as_mut_ptr(),
+            &mut error,
+        );
+        drop(Box_::from_raw(super_callback0));
+        debug_assert_eq!(is_ok == ffi::GFALSE, !error.is_null());
+        if error.is_null() {
+            Ok(from_glib(child_pid.assume_init()))
+        } else {
+            Err(from_glib_full(error))
+        }
+    }
+}
 
 #[cfg(feature = "v2_58")]
 #[cfg(not(windows))]
@@ -37,10 +84,9 @@ pub fn spawn_async_with_fds<P: AsRef<std::path::Path>>(
     let child_setup_data: Box_<Option<Box_<dyn FnOnce() + 'static>>> = Box_::new(child_setup);
     unsafe extern "C" fn child_setup_func(user_data: ffi::gpointer) {
         unsafe {
-            let callback: Box_<Option<Box_<dyn FnOnce() + 'static>>> =
-                Box_::from_raw(user_data as *mut _);
-            let callback = (*callback).expect("cannot get closure...");
-            callback()
+            Box_::from_raw(user_data as *mut Option<Box_<dyn FnOnce() + 'static>>)
+                .take()
+                .expect("cannot get closure...")()
         }
     }
     let child_setup = if child_setup_data.is_some() {
@@ -48,7 +94,7 @@ pub fn spawn_async_with_fds<P: AsRef<std::path::Path>>(
     } else {
         None
     };
-    let super_callback0: Box_<Option<Box_<dyn FnOnce() + 'static>>> = child_setup_data;
+    let super_callback0 = Box_::into_raw(child_setup_data);
     let stdin_raw_fd = stdin_fd.map_or(-1, |fd| fd.as_fd().as_raw_fd());
     let stdout_raw_fd = stdout_fd.map_or(-1, |fd| fd.as_fd().as_raw_fd());
     let stderr_raw_fd = stderr_fd.map_or(-1, |fd| fd.as_fd().as_raw_fd());
@@ -61,13 +107,14 @@ pub fn spawn_async_with_fds<P: AsRef<std::path::Path>>(
             envp.to_glib_none().0,
             flags.into_glib(),
             child_setup,
-            Box_::into_raw(super_callback0) as *mut _,
+            super_callback0 as ffi::gpointer,
             child_pid.as_mut_ptr(),
             stdin_raw_fd,
             stdout_raw_fd,
             stderr_raw_fd,
             &mut error,
         );
+        drop(Box_::from_raw(super_callback0));
         let child_pid = from_glib(child_pid.assume_init());
         if error.is_null() {
             Ok(child_pid)
@@ -152,10 +199,9 @@ pub fn spawn_async_with_pipes<
     let child_setup_data: Box_<Option<Box_<dyn FnOnce() + 'static>>> = Box_::new(child_setup);
     unsafe extern "C" fn child_setup_func(user_data: ffi::gpointer) {
         unsafe {
-            let callback: Box_<Option<Box_<dyn FnOnce() + 'static>>> =
-                Box_::from_raw(user_data as *mut _);
-            let callback = (*callback).expect("cannot get closure...");
-            callback()
+            Box_::from_raw(user_data as *mut Option<Box_<dyn FnOnce() + 'static>>)
+                .take()
+                .expect("cannot get closure...")()
         }
     }
     let child_setup = if child_setup_data.is_some() {
@@ -163,7 +209,7 @@ pub fn spawn_async_with_pipes<
     } else {
         None
     };
-    let super_callback0: Box_<Option<Box_<dyn FnOnce() + 'static>>> = child_setup_data;
+    let super_callback0 = Box_::into_raw(child_setup_data);
     unsafe {
         let mut child_pid = mem::MaybeUninit::uninit();
         let mut standard_input = mem::MaybeUninit::uninit();
@@ -176,13 +222,14 @@ pub fn spawn_async_with_pipes<
             envp.to_glib_none().0,
             flags.into_glib(),
             child_setup,
-            Box_::into_raw(super_callback0) as *mut _,
+            super_callback0 as ffi::gpointer,
             child_pid.as_mut_ptr(),
             standard_input.as_mut_ptr(),
             standard_output.as_mut_ptr(),
             standard_error.as_mut_ptr(),
             &mut error,
         );
+        drop(Box_::from_raw(super_callback0));
         if error.is_null() {
             let child_pid = from_glib(child_pid.assume_init());
             let standard_input = standard_input.assume_init();
