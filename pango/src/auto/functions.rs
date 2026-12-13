@@ -2,8 +2,8 @@
 // from gir-files (https://github.com/gtk-rs/gir-files)
 // DO NOT EDIT
 
-#[cfg(feature = "v1_60")]
-#[cfg_attr(docsrs, doc(cfg(feature = "v1_60")))]
+#[cfg(feature = "v1_59")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_59")))]
 use crate::{AttrIterator, Context, Item};
 use crate::{AttrList, Direction, Stretch, Style, Variant, Weight, ffi};
 use glib::translate::*;
@@ -57,8 +57,8 @@ pub fn is_zero_width(ch: char) -> bool {
     unsafe { from_glib(ffi::pango_is_zero_width(ch.into_glib())) }
 }
 
-#[cfg(feature = "v1_60")]
-#[cfg_attr(docsrs, doc(cfg(feature = "v1_60")))]
+#[cfg(feature = "v1_59")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_59")))]
 #[doc(alias = "pango_itemize_with_base_dir_and_embedding_levels")]
 pub fn itemize_with_base_dir_and_embedding_levels(
     context: &Context,
