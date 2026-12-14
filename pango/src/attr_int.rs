@@ -10,6 +10,8 @@ use crate::FontScale;
 use crate::Overline;
 #[cfg(feature = "v1_44")]
 use crate::ShowFlags;
+#[cfg(feature = "v1_59")]
+use crate::SkipInk;
 #[cfg(feature = "v1_50")]
 use crate::TextTransform;
 #[cfg(feature = "v1_58")]
@@ -50,7 +52,9 @@ define_attribute_struct!(
         AttrType::Variant,
         AttrType::Weight,
         #[cfg(feature = "v1_58")]
-        AttrType::Width
+        AttrType::Width,
+        #[cfg(feature = "v1_59")]
+        AttrType::SkipInk
     ]
 );
 
@@ -199,6 +203,13 @@ impl AttrInt {
     #[doc(alias = "pango_attr_width_new")]
     pub fn new_width(width: Width) -> Self {
         unsafe { from_glib_full(ffi::pango_attr_width_new(width.into_glib())) }
+    }
+
+    #[cfg(feature = "v1_59")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "v1_59")))]
+    #[doc(alias = "pango_attr_skip_ink_new")]
+    pub fn new_skip_ink(skip_ink: SkipInk) -> Self {
+        unsafe { from_glib_full(ffi::pango_attr_skip_ink_new(skip_ink.into_glib())) }
     }
 
     pub fn value(&self) -> i32 {
