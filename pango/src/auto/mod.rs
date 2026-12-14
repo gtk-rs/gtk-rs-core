@@ -92,6 +92,9 @@ pub use self::enums::GravityHint;
 pub use self::enums::Overline;
 pub use self::enums::RenderPart;
 pub use self::enums::Script;
+#[cfg(feature = "v1_59")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_59")))]
+pub use self::enums::SkipInk;
 pub use self::enums::Stretch;
 pub use self::enums::Style;
 pub use self::enums::TabAlign;
