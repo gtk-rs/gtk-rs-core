@@ -199,6 +199,8 @@ pub enum AttrType {
     #[cfg_attr(docsrs, doc(cfg(feature = "v1_58")))]
     #[doc(alias = "PANGO_ATTR_WIDTH")]
     Width,
+    #[cfg(feature = "v1_59")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "v1_59")))]
     #[doc(alias = "PANGO_ATTR_SKIP_INK")]
     SkipInk,
     #[doc(hidden)]
@@ -266,6 +268,7 @@ impl IntoGlib for AttrType {
             Self::FontScale => ffi::PANGO_ATTR_FONT_SCALE,
             #[cfg(feature = "v1_58")]
             Self::Width => ffi::PANGO_ATTR_WIDTH,
+            #[cfg(feature = "v1_59")]
             Self::SkipInk => ffi::PANGO_ATTR_SKIP_INK,
             Self::__Unknown(value) => value,
         }
@@ -323,6 +326,7 @@ impl FromGlib<ffi::PangoAttrType> for AttrType {
             ffi::PANGO_ATTR_FONT_SCALE => Self::FontScale,
             #[cfg(feature = "v1_58")]
             ffi::PANGO_ATTR_WIDTH => Self::Width,
+            #[cfg(feature = "v1_59")]
             ffi::PANGO_ATTR_SKIP_INK => Self::SkipInk,
             value => Self::__Unknown(value),
         }
