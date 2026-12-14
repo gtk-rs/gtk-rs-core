@@ -2258,6 +2258,120 @@ impl From<Script> for glib::Value {
     }
 }
 
+#[cfg(feature = "v1_59")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_59")))]
+#[derive(Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Clone, Copy)]
+#[non_exhaustive]
+#[doc(alias = "PangoSkipInk")]
+pub enum SkipInk {
+    #[doc(alias = "PANGO_SKIP_INK_NONE")]
+    None,
+    #[doc(alias = "PANGO_SKIP_INK_AUTO")]
+    Auto,
+    #[doc(alias = "PANGO_SKIP_INK_ALL")]
+    All,
+    #[doc(hidden)]
+    __Unknown(i32),
+}
+
+#[cfg(feature = "v1_59")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_59")))]
+#[doc(hidden)]
+impl IntoGlib for SkipInk {
+    type GlibType = ffi::PangoSkipInk;
+
+    #[inline]
+    fn into_glib(self) -> ffi::PangoSkipInk {
+        match self {
+            Self::None => ffi::PANGO_SKIP_INK_NONE,
+            Self::Auto => ffi::PANGO_SKIP_INK_AUTO,
+            Self::All => ffi::PANGO_SKIP_INK_ALL,
+            Self::__Unknown(value) => value,
+        }
+    }
+}
+
+#[cfg(feature = "v1_59")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_59")))]
+#[doc(hidden)]
+impl FromGlib<ffi::PangoSkipInk> for SkipInk {
+    #[inline]
+    unsafe fn from_glib(value: ffi::PangoSkipInk) -> Self {
+        match value {
+            ffi::PANGO_SKIP_INK_NONE => Self::None,
+            ffi::PANGO_SKIP_INK_AUTO => Self::Auto,
+            ffi::PANGO_SKIP_INK_ALL => Self::All,
+            value => Self::__Unknown(value),
+        }
+    }
+}
+
+#[cfg(feature = "v1_59")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_59")))]
+impl StaticType for SkipInk {
+    #[inline]
+    #[doc(alias = "pango_skip_ink_get_type")]
+    fn static_type() -> glib::Type {
+        unsafe { from_glib(ffi::pango_skip_ink_get_type()) }
+    }
+}
+
+#[cfg(feature = "v1_59")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_59")))]
+impl glib::HasParamSpec for SkipInk {
+    type ParamSpec = glib::ParamSpecEnum;
+    type SetValue = Self;
+    type BuilderFn = fn(&str, Self) -> glib::ParamSpecEnumBuilder<Self>;
+
+    fn param_spec_builder() -> Self::BuilderFn {
+        Self::ParamSpec::builder_with_default
+    }
+}
+
+#[cfg(feature = "v1_59")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_59")))]
+impl glib::value::ValueType for SkipInk {
+    type Type = Self;
+}
+
+#[cfg(feature = "v1_59")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_59")))]
+unsafe impl<'a> glib::value::FromValue<'a> for SkipInk {
+    type Checker = glib::value::GenericValueTypeChecker<Self>;
+
+    #[inline]
+    unsafe fn from_value(value: &'a glib::Value) -> Self {
+        unsafe { from_glib(glib::gobject_ffi::g_value_get_enum(value.to_glib_none().0)) }
+    }
+}
+
+#[cfg(feature = "v1_59")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_59")))]
+impl ToValue for SkipInk {
+    #[inline]
+    fn to_value(&self) -> glib::Value {
+        let mut value = glib::Value::for_value_type::<Self>();
+        unsafe {
+            glib::gobject_ffi::g_value_set_enum(value.to_glib_none_mut().0, self.into_glib());
+        }
+        value
+    }
+
+    #[inline]
+    fn value_type(&self) -> glib::Type {
+        Self::static_type()
+    }
+}
+
+#[cfg(feature = "v1_59")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_59")))]
+impl From<SkipInk> for glib::Value {
+    #[inline]
+    fn from(v: SkipInk) -> Self {
+        ToValue::to_value(&v)
+    }
+}
+
 #[derive(Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Clone, Copy)]
 #[non_exhaustive]
 #[doc(alias = "PangoStretch")]
