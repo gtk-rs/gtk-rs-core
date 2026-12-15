@@ -14,36 +14,10 @@ fn gen_option_to_ptr() -> TokenStream {
     }
 }
 
-fn gen_impl_from_value_optional(name: &Ident, crate_ident: &TokenStream) -> TokenStream {
-    quote! {
-        unsafe impl<'a> #crate_ident::value::FromValue<'a> for #name {
-            type Checker = #crate_ident::value::GenericValueTypeOrNoneChecker<Self>;
-
-            #[inline]
-            unsafe fn from_value(value: &'a #crate_ident::Value) -> Self {
-                let ptr = #crate_ident::gobject_ffi::g_value_dup_boxed(#crate_ident::translate::ToGlibPtr::to_glib_none(value).0);
-                debug_assert!(!ptr.is_null());
-                *::std::boxed::Box::from_raw(ptr as *mut #name)
-            }
-        }
-
-        unsafe impl<'a> #crate_ident::value::FromValue<'a> for &'a #name {
-            type Checker = #crate_ident::value::GenericValueTypeOrNoneChecker<Self>;
-
-            #[inline]
-            unsafe fn from_value(value: &'a #crate_ident::Value) -> Self {
-                let ptr = #crate_ident::gobject_ffi::g_value_get_boxed(#crate_ident::translate::ToGlibPtr::to_glib_none(value).0);
-                debug_assert!(!ptr.is_null());
-                &*(ptr as *mut #name)
-            }
-        }
-    }
-}
-
 fn gen_impl_from_value(name: &Ident, crate_ident: &TokenStream) -> TokenStream {
     quote! {
         unsafe impl<'a> #crate_ident::value::FromValue<'a> for #name {
-            type Checker = #crate_ident::value::GenericValueTypeChecker<Self>;
+            type Checker = #crate_ident::value::GenericValueTypeOrNoneChecker<Self>;
 
             #[inline]
             unsafe fn from_value(value: &'a #crate_ident::Value) -> Self {
@@ -54,7 +28,7 @@ fn gen_impl_from_value(name: &Ident, crate_ident: &TokenStream) -> TokenStream {
         }
 
         unsafe impl<'a> #crate_ident::value::FromValue<'a> for &'a #name {
-            type Checker = #crate_ident::value::GenericValueTypeChecker<Self>;
+            type Checker = #crate_ident::value::GenericValueTypeOrNoneChecker<Self>;
 
             #[inline]
             unsafe fn from_value(value: &'a #crate_ident::Value) -> Self {
@@ -123,11 +97,7 @@ pub fn impl_boxed(input: &syn::DeriveInput) -> syn::Result<TokenStream> {
 
     let crate_ident = crate_ident_new();
 
-    let impl_from_value = if !nullable {
-        gen_impl_from_value(name, &crate_ident)
-    } else {
-        gen_impl_from_value_optional(name, &crate_ident)
-    };
+    let impl_from_value = gen_impl_from_value(name, &crate_ident);
     let impl_to_value_optional = if nullable {
         gen_impl_to_value_optional(name, &crate_ident)
     } else {
