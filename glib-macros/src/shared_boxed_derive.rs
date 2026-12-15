@@ -33,29 +33,12 @@ fn gen_impl_to_value_optional(name: &Ident, crate_ident: &TokenStream) -> TokenS
     }
 }
 
-fn gen_impl_from_value_optional(name: &Ident, crate_ident: &TokenStream) -> TokenStream {
-    let refcounted_type_prefix = refcounted_type_prefix(name, crate_ident);
-
-    quote! {
-        unsafe impl<'a> #crate_ident::value::FromValue<'a> for #name {
-            type Checker = #crate_ident::value::GenericValueTypeOrNoneChecker<Self>;
-
-            #[inline]
-            unsafe fn from_value(value: &'a #crate_ident::Value) -> Self {
-                let ptr = #crate_ident::gobject_ffi::g_value_dup_boxed(#crate_ident::translate::ToGlibPtr::to_glib_none(value).0);
-                debug_assert!(!ptr.is_null());
-                #name(#refcounted_type_prefix::from_raw(ptr as *mut _))
-            }
-        }
-    }
-}
-
 fn gen_impl_from_value(name: &Ident, crate_ident: &TokenStream) -> TokenStream {
     let refcounted_type_prefix = refcounted_type_prefix(name, crate_ident);
 
     quote! {
         unsafe impl<'a> #crate_ident::value::FromValue<'a> for #name {
-            type Checker = #crate_ident::value::GenericValueTypeChecker<Self>;
+            type Checker = #crate_ident::value::GenericValueTypeOrNoneChecker<Self>;
 
             #[inline]
             unsafe fn from_value(value: &'a #crate_ident::Value) -> Self {
@@ -133,11 +116,7 @@ pub fn impl_shared_boxed(input: &syn::DeriveInput) -> syn::Result<proc_macro2::T
     let crate_ident = crate_ident_new();
     let refcounted_type_prefix = refcounted_type_prefix(name, &crate_ident);
 
-    let impl_from_value = if !nullable {
-        gen_impl_from_value(name, &crate_ident)
-    } else {
-        gen_impl_from_value_optional(name, &crate_ident)
-    };
+    let impl_from_value = gen_impl_from_value(name, &crate_ident);
 
     let impl_to_value_optional = if nullable {
         gen_impl_to_value_optional(name, &crate_ident)
