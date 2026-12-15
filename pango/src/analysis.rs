@@ -13,7 +13,7 @@ glib::wrapper! {
 
 impl Analysis {
     #[inline]
-    pub fn font(&self) -> Font {
+    pub fn font(&self) -> Option<Font> {
         unsafe { from_glib_none(self.inner.font) }
     }
 
@@ -38,7 +38,7 @@ impl Analysis {
     }
 
     #[inline]
-    pub fn language(&self) -> Language {
+    pub fn language(&self) -> Option<Language> {
         unsafe { from_glib_none(self.inner.language) }
     }
 
