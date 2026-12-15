@@ -84,10 +84,24 @@ impl AttrList {
         }
     }
 
+    // rustdoc-stripper-ignore-next
+    /// # Panics
+    ///
+    /// Panics if `pos`, `remove` or `add` is negative, or if `pos + remove` or
+    /// `pos + add` does not fit in an `i32`.
     #[cfg(feature = "v1_44")]
     #[cfg_attr(docsrs, doc(cfg(feature = "v1_44")))]
     #[doc(alias = "pango_attr_list_update")]
     pub fn update(&mut self, pos: i32, remove: i32, add: i32) {
+        assert!(
+            pos >= 0 && remove >= 0 && add >= 0,
+            "pos, remove and add must not be negative"
+        );
+        // pango_attr_list_update() computes `pos + remove` and `pos + add` as C ints.
+        assert!(
+            pos.checked_add(remove).is_some() && pos.checked_add(add).is_some(),
+            "pos + remove and pos + add must fit in an i32"
+        );
         unsafe {
             ffi::pango_attr_list_update(self.to_glib_none().0, pos, remove, add);
         }
