@@ -28,9 +28,12 @@ impl RecordingSurface {
     #[doc(alias = "get_extents")]
     pub fn extents(&self) -> Option<Rectangle> {
         unsafe {
-            let rectangle: Rectangle = ::std::mem::zeroed();
-            if ffi::cairo_recording_surface_get_extents(self.to_raw_none(), rectangle.to_raw_none())
-                .as_bool()
+            let mut rectangle: Rectangle = ::std::mem::zeroed();
+            if ffi::cairo_recording_surface_get_extents(
+                self.to_raw_none(),
+                &mut rectangle as *mut Rectangle as *mut _,
+            )
+            .as_bool()
             {
                 Some(rectangle)
             } else {
