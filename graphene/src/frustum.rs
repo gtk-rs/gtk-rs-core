@@ -9,12 +9,10 @@ use crate::{Frustum, Matrix, Plane, ffi};
 impl Frustum {
     #[doc(alias = "graphene_frustum_get_planes")]
     #[doc(alias = "get_planes")]
+    #[inline]
     pub fn planes(&self) -> &[Plane; 6] {
-        unsafe {
-            let mut out: [ffi::graphene_plane_t; 6] = std::mem::zeroed();
-            ffi::graphene_frustum_get_planes(self.to_glib_none().0, &mut out as *mut _);
-            &*(&out as *const [ffi::graphene_plane_t; 6] as *const [Plane; 6])
-        }
+        // graphene_frustum_get_planes() only copies the stored planes out.
+        unsafe { &*(&self.inner.planes as *const [ffi::graphene_plane_t; 6] as *const [Plane; 6]) }
     }
 
     #[doc(alias = "graphene_frustum_init")]

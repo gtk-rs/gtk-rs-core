@@ -9,11 +9,11 @@ use crate::{Box, Point3D, Vec3, ffi};
 impl Box {
     #[doc(alias = "graphene_box_get_vertices")]
     #[doc(alias = "get_vertices")]
-    pub fn vertices(&self) -> &[Vec3; 8] {
+    pub fn vertices(&self) -> [Vec3; 8] {
         unsafe {
             let mut out: [ffi::graphene_vec3_t; 8] = std::mem::zeroed();
             ffi::graphene_box_get_vertices(self.to_glib_none().0, &mut out as *mut _);
-            &*(&out as *const [ffi::graphene_vec3_t; 8] as *const [Vec3; 8])
+            out.map(|inner| Vec3 { inner })
         }
     }
 

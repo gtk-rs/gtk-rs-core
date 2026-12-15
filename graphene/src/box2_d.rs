@@ -9,11 +9,11 @@ use crate::{Box2D, Point, Rect, Vec2, ffi};
 impl Box2D {
     #[doc(alias = "graphene_box2d_get_vertices")]
     #[doc(alias = "get_vertices")]
-    pub fn vertices(&self) -> &[Vec2; 4] {
+    pub fn vertices(&self) -> [Vec2; 4] {
         unsafe {
             let mut out: [ffi::graphene_vec2_t; 4] = std::mem::zeroed();
             ffi::graphene_box2d_get_vertices(self.to_glib_none().0, &mut out as *mut _);
-            &*(&out as *const [ffi::graphene_vec2_t; 4] as *const [Vec2; 4])
+            out.map(|inner| Vec2 { inner })
         }
     }
 
