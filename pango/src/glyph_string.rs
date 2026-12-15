@@ -10,6 +10,32 @@ impl GlyphString {
         unsafe { (*self.as_ptr()).num_glyphs }
     }
 
+    // rustdoc-stripper-ignore-next
+    /// Resizes the glyph string to `new_len` glyphs.
+    ///
+    /// Entries added by growing the string are zeroed.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `new_len` is negative.
+    #[doc(alias = "pango_glyph_string_set_size")]
+    pub fn set_size(&mut self, new_len: i32) {
+        assert!(new_len >= 0, "new_len must not be negative");
+        let old_len = self.num_glyphs();
+        unsafe {
+            ffi::pango_glyph_string_set_size(self.to_glib_none_mut().0, new_len);
+        }
+        // pango_glyph_string_set_size() does not initialise the new entries.
+        if new_len > old_len {
+            let added = (new_len - old_len) as usize;
+            unsafe {
+                let s = self.as_ptr();
+                std::ptr::write_bytes((*s).glyphs.add(old_len as usize), 0, added);
+                std::ptr::write_bytes((*s).log_clusters.add(old_len as usize), 0, added);
+            }
+        }
+    }
+
     #[inline]
     pub fn glyph_info(&self) -> &[GlyphInfo] {
         unsafe {
