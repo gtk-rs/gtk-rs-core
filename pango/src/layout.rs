@@ -91,10 +91,24 @@ impl LayoutLine {
         }
     }
 
+    // rustdoc-stripper-ignore-next
+    /// # Panics
+    ///
+    /// Panics if `start_index` is greater than `end_index`, or if the line is
+    /// no longer part of its layout, for example because the layout was changed
+    /// or dropped.
     #[doc(alias = "pango_layout_line_get_x_ranges")]
     #[doc(alias = "get_x_ranges")]
     pub fn x_ranges(&self, start_index: i32, end_index: i32) -> Vec<i32> {
+        assert!(
+            start_index <= end_index,
+            "start_index must not be greater than end_index"
+        );
         unsafe {
+            assert!(
+                !(*self.as_ptr()).layout.is_null(),
+                "the line is no longer part of its layout"
+            );
             let mut ranges = std::ptr::null_mut();
             let mut n_ranges = std::mem::MaybeUninit::uninit();
             ffi::pango_layout_line_get_x_ranges(
