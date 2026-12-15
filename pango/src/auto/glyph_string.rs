@@ -90,13 +90,6 @@ impl GlyphString {
     //    unsafe { TODO: call ffi:pango_glyph_string_index_to_x_full() }
     //}
 
-    #[doc(alias = "pango_glyph_string_set_size")]
-    pub fn set_size(&mut self, new_len: i32) {
-        unsafe {
-            ffi::pango_glyph_string_set_size(self.to_glib_none_mut().0, new_len);
-        }
-    }
-
     #[doc(alias = "pango_glyph_string_x_to_index")]
     pub fn x_to_index(&self, text: &str, analysis: &Analysis, x_pos: i32) -> (i32, i32) {
         let length = text.len() as _;
