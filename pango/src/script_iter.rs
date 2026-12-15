@@ -50,7 +50,7 @@ impl glib::prelude::StaticType for ScriptIter<'_> {
 
 impl<'text> ScriptIter<'text> {
     #[doc(alias = "pango_script_iter_new")]
-    pub fn new(text: impl AsRef<GStr> + 'text) -> Self {
+    pub fn new<T: AsRef<GStr> + ?Sized>(text: &'text T) -> Self {
         let text = text.as_ref();
         let length = text.len() as i32;
         unsafe { from_glib_full(ffi::pango_script_iter_new(text.as_ptr(), length)) }
