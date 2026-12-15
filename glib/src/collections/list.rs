@@ -66,17 +66,13 @@ impl<T: TransparentPtrType> List<T> {
         unsafe {
             // Need to copy all items as we only own the container
             if mem::needs_drop::<T>() {
-                unsafe extern "C" fn copy_item<T: TransparentPtrType>(
-                    ptr: ffi::gpointer,
-                    _user_data: ffi::gpointer,
-                ) {
-                    unsafe {
-                        let item = (*(&ptr as *const ffi::gpointer as *const T)).clone();
-                        ptr::write(ptr as *mut T, item);
-                    }
+                // Replace each borrowed item with an owned clone, in the node itself.
+                let mut node = list;
+                while !node.is_null() {
+                    let data = &mut (*node).data as *mut ffi::gpointer as *mut T;
+                    ptr::write(data, (*data).clone());
+                    node = (*node).next;
                 }
-
-                ffi::g_list_foreach(list, Some(copy_item::<T>), ptr::null_mut());
             }
 
             List {
