@@ -170,8 +170,15 @@ impl Region {
 
     #[doc(alias = "get_extents")]
     #[doc(alias = "cairo_region_get_extents")]
-    pub fn extents(&self, rectangle: &RectangleInt) {
-        unsafe { ffi::cairo_region_get_extents(self.0.as_ptr(), rectangle.to_raw_none()) }
+    pub fn extents(&self) -> RectangleInt {
+        let mut rectangle = RectangleInt::new(0, 0, 0, 0);
+        unsafe {
+            ffi::cairo_region_get_extents(
+                self.0.as_ptr(),
+                &mut rectangle as *mut RectangleInt as *mut _,
+            )
+        };
+        rectangle
     }
 
     #[doc(alias = "cairo_region_num_rectangles")]
@@ -185,8 +192,12 @@ impl Region {
         let total_rectangles = self.num_rectangles();
         assert!(nth >= 0 && nth < total_rectangles, "nth is out of range");
         unsafe {
-            let rectangle: RectangleInt = ::std::mem::zeroed();
-            ffi::cairo_region_get_rectangle(self.0.as_ptr(), nth, rectangle.to_raw_none());
+            let mut rectangle: RectangleInt = ::std::mem::zeroed();
+            ffi::cairo_region_get_rectangle(
+                self.0.as_ptr(),
+                nth,
+                &mut rectangle as *mut RectangleInt as *mut _,
+            );
             rectangle
         }
     }
