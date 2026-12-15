@@ -7,10 +7,19 @@ use glib::translate::*;
 use crate::{AttrIterator, AttrList, Attribute, ffi};
 
 impl AttrList {
+    // rustdoc-stripper-ignore-next
+    /// # Panics
+    ///
+    /// Panics if the start index of `attr` is greater than its end index.
     #[doc(alias = "pango_attr_list_change")]
     pub fn change(&mut self, attr: impl Into<Attribute>) {
+        let attr = attr.into();
+        // pango_attr_list_change() relies on this without checking it.
+        assert!(
+            attr.start_index() <= attr.end_index(),
+            "start_index must not be greater than end_index"
+        );
         unsafe {
-            let attr = attr.into();
             ffi::pango_attr_list_change(self.to_glib_none().0, attr.to_glib_none().0);
             mem::forget(attr); //As attr transferred fully
         }
@@ -77,8 +86,23 @@ impl AttrList {
         unsafe { from_glib_full(ffi::pango_attr_list_get_iterator(self.to_glib_none().0)) }
     }
 
+    // rustdoc-stripper-ignore-next
+    /// # Panics
+    ///
+    /// Panics if `pos` or `len` is negative, or if the start index of an
+    /// attribute in `other` is greater than its end index.
     #[doc(alias = "pango_attr_list_splice")]
     pub fn splice(&mut self, other: &AttrList, pos: i32, len: i32) {
+        assert!(pos >= 0 && len >= 0, "pos and len must not be negative");
+        // pango_attr_list_splice() passes each attribute of `other` to
+        // pango_attr_list_change(). The callback never matches, so filter() only
+        // reads the list, and clone() only takes a reference to it.
+        let mut inverted = false;
+        let _ = other.clone().filter(|attr| {
+            inverted |= attr.start_index() > attr.end_index();
+            false
+        });
+        assert!(!inverted, "start_index must not be greater than end_index");
         unsafe {
             ffi::pango_attr_list_splice(self.to_glib_none().0, other.to_glib_none().0, pos, len);
         }
