@@ -8,10 +8,12 @@ use crate::ShapeFlags;
 pub use crate::auto::functions::*;
 use crate::{Analysis, AttrIterator, AttrList, Context, Direction, GlyphString, Item, ffi};
 
+// rustdoc-stripper-ignore-next
+/// The returned list holds copies of the items in `logical_items`.
 #[doc(alias = "pango_reorder_items")]
 pub fn reorder_items(logical_items: &glib::List<Item>) -> glib::List<Item> {
     unsafe {
-        FromGlibPtrContainer::from_glib_full(ffi::pango_reorder_items(
+        FromGlibPtrContainer::from_glib_container(ffi::pango_reorder_items(
             logical_items.as_ptr() as *mut _
         ))
     }
