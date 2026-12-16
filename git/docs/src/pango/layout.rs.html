@@ -203,48 +203,63 @@
 <a href=#130 id=130 data-nosnippet>130</a>        }
 <a href=#131 id=131 data-nosnippet>131</a>    }
 <a href=#132 id=132 data-nosnippet>132</a>
-<a href=#133 id=133 data-nosnippet>133</a>    <span class="doccomment">/// Gets a list of visual ranges corresponding to a given logical range.
-<a href=#134 id=134 data-nosnippet>134</a>    ///
-<a href=#135 id=135 data-nosnippet>135</a>    /// This list is not necessarily minimal - there may be consecutive
-<a href=#136 id=136 data-nosnippet>136</a>    /// ranges which are adjacent. The ranges will be sorted from left to
-<a href=#137 id=137 data-nosnippet>137</a>    /// right. The ranges are with respect to the left edge of the entire
-<a href=#138 id=138 data-nosnippet>138</a>    /// layout, not with respect to the line.
-<a href=#139 id=139 data-nosnippet>139</a>    /// ## `start_index`
-<a href=#140 id=140 data-nosnippet>140</a>    /// Start byte index of the logical range. If this value
-<a href=#141 id=141 data-nosnippet>141</a>    ///   is less than the start index for the line, then the first range
-<a href=#142 id=142 data-nosnippet>142</a>    ///   will extend all the way to the leading edge of the layout. Otherwise,
-<a href=#143 id=143 data-nosnippet>143</a>    ///   it will start at the leading edge of the first character.
-<a href=#144 id=144 data-nosnippet>144</a>    /// ## `end_index`
-<a href=#145 id=145 data-nosnippet>145</a>    /// Ending byte index of the logical range. If this value is
-<a href=#146 id=146 data-nosnippet>146</a>    ///   greater than the end index for the line, then the last range will
-<a href=#147 id=147 data-nosnippet>147</a>    ///   extend all the way to the trailing edge of the layout. Otherwise,
-<a href=#148 id=148 data-nosnippet>148</a>    ///   it will end at the trailing edge of the last character.
-<a href=#149 id=149 data-nosnippet>149</a>    ///
-<a href=#150 id=150 data-nosnippet>150</a>    /// # Returns
-<a href=#151 id=151 data-nosnippet>151</a>    ///
-<a href=#152 id=152 data-nosnippet>152</a>    ///
-<a href=#153 id=153 data-nosnippet>153</a>    /// ## `ranges`
-<a href=#154 id=154 data-nosnippet>154</a>    /// location to
-<a href=#155 id=155 data-nosnippet>155</a>    ///   store a pointer to an array of ranges. The array will be of length
-<a href=#156 id=156 data-nosnippet>156</a>    ///   `2*n_ranges`, with each range starting at `(*ranges)[2*n]` and of
-<a href=#157 id=157 data-nosnippet>157</a>    ///   width `(*ranges)[2*n + 1] - (*ranges)[2*n]`. This array must be freed
-<a href=#158 id=158 data-nosnippet>158</a>    ///   with g_free(). The coordinates are relative to the layout and are in
-<a href=#159 id=159 data-nosnippet>159</a>    ///   Pango units.
-<a href=#160 id=160 data-nosnippet>160</a>    </span><span class="attr">#[doc(alias = <span class="string">"pango_layout_line_get_x_ranges"</span>)]
-<a href=#161 id=161 data-nosnippet>161</a>    #[doc(alias = <span class="string">"get_x_ranges"</span>)]
-<a href=#162 id=162 data-nosnippet>162</a>    </span><span class="kw">pub fn </span>x_ranges(<span class="kw-2">&amp;</span><span class="self">self</span>, start_index: <a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a>, end_index: <a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a>) -&gt; <a href="https://doc.rust-lang.org/nightly/alloc/vec/struct.Vec.html">Vec</a>&lt;<a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a>&gt; {
-<a href=#163 id=163 data-nosnippet>163</a>        <span class="kw">unsafe </span>{
-<a href=#164 id=164 data-nosnippet>164</a>            <span class="kw">let </span><span class="kw-2">mut </span>ranges = std::ptr::<a href="https://doc.rust-lang.org/nightly/core/ptr/fn.null_mut.html">null_mut</a>();
-<a href=#165 id=165 data-nosnippet>165</a>            <span class="kw">let </span><span class="kw-2">mut </span>n_ranges = std::mem::<a href="https://doc.rust-lang.org/nightly/core/mem/maybe_uninit/union.MaybeUninit.html">MaybeUninit</a>::<a href="https://doc.rust-lang.org/nightly/core/mem/maybe_uninit/union.MaybeUninit.html#method.uninit">uninit</a>();
-<a href=#166 id=166 data-nosnippet>166</a>            ffi::<a href="../../pango_sys/fn.pango_layout_line_get_x_ranges.html">pango_layout_line_get_x_ranges</a>(
-<a href=#167 id=167 data-nosnippet>167</a>                <a class="self" href="#162">self</a>.<a href="../../glib/translate/trait.ToGlibPtr.html#tymethod.to_glib_none">to_glib_none</a>().<span class="number">0</span>,
-<a href=#168 id=168 data-nosnippet>168</a>                <a href="#162">start_index</a>,
-<a href=#169 id=169 data-nosnippet>169</a>                <a href="#162">end_index</a>,
-<a href=#170 id=170 data-nosnippet>170</a>                <span class="kw-2">&amp;mut </span><a href="#164">ranges</a>,
-<a href=#171 id=171 data-nosnippet>171</a>                <a href="#165">n_ranges</a>.<a href="https://doc.rust-lang.org/nightly/core/mem/maybe_uninit/union.MaybeUninit.html#method.as_mut_ptr">as_mut_ptr</a>(),
-<a href=#172 id=172 data-nosnippet>172</a>            );
-<a href=#173 id=173 data-nosnippet>173</a>            FromGlibContainer::<a href="../../glib/translate/trait.FromGlibContainer.html#tymethod.from_glib_full_num">from_glib_full_num</a>(<a href="#164">ranges</a>, <span class="number">2 </span>* <a href="#165">n_ranges</a>.<a href="https://doc.rust-lang.org/nightly/core/mem/maybe_uninit/union.MaybeUninit.html#method.assume_init">assume_init</a>() <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.usize.html">usize</a>)
-<a href=#174 id=174 data-nosnippet>174</a>        }
-<a href=#175 id=175 data-nosnippet>175</a>    }
-<a href=#176 id=176 data-nosnippet>176</a>}
+<a href=#133 id=133 data-nosnippet>133</a>    <span class="comment">// rustdoc-stripper-ignore-next
+<a href=#134 id=134 data-nosnippet>134</a>    </span><span class="doccomment">/// # Panics
+<a href=#135 id=135 data-nosnippet>135</a>    ///
+<a href=#136 id=136 data-nosnippet>136</a>    /// Panics if `start_index` is greater than `end_index`, or if the line is
+<a href=#137 id=137 data-nosnippet>137</a>    /// no longer part of its layout, for example because the layout was changed
+<a href=#138 id=138 data-nosnippet>138</a>    /// or dropped.
+<a href=#139 id=139 data-nosnippet>139</a>    </span><span class="comment">// rustdoc-stripper-ignore-next-stop
+<a href=#140 id=140 data-nosnippet>140</a>    </span><span class="doccomment">/// Gets a list of visual ranges corresponding to a given logical range.
+<a href=#141 id=141 data-nosnippet>141</a>    ///
+<a href=#142 id=142 data-nosnippet>142</a>    /// This list is not necessarily minimal - there may be consecutive
+<a href=#143 id=143 data-nosnippet>143</a>    /// ranges which are adjacent. The ranges will be sorted from left to
+<a href=#144 id=144 data-nosnippet>144</a>    /// right. The ranges are with respect to the left edge of the entire
+<a href=#145 id=145 data-nosnippet>145</a>    /// layout, not with respect to the line.
+<a href=#146 id=146 data-nosnippet>146</a>    /// ## `start_index`
+<a href=#147 id=147 data-nosnippet>147</a>    /// Start byte index of the logical range. If this value
+<a href=#148 id=148 data-nosnippet>148</a>    ///   is less than the start index for the line, then the first range
+<a href=#149 id=149 data-nosnippet>149</a>    ///   will extend all the way to the leading edge of the layout. Otherwise,
+<a href=#150 id=150 data-nosnippet>150</a>    ///   it will start at the leading edge of the first character.
+<a href=#151 id=151 data-nosnippet>151</a>    /// ## `end_index`
+<a href=#152 id=152 data-nosnippet>152</a>    /// Ending byte index of the logical range. If this value is
+<a href=#153 id=153 data-nosnippet>153</a>    ///   greater than the end index for the line, then the last range will
+<a href=#154 id=154 data-nosnippet>154</a>    ///   extend all the way to the trailing edge of the layout. Otherwise,
+<a href=#155 id=155 data-nosnippet>155</a>    ///   it will end at the trailing edge of the last character.
+<a href=#156 id=156 data-nosnippet>156</a>    ///
+<a href=#157 id=157 data-nosnippet>157</a>    /// # Returns
+<a href=#158 id=158 data-nosnippet>158</a>    ///
+<a href=#159 id=159 data-nosnippet>159</a>    ///
+<a href=#160 id=160 data-nosnippet>160</a>    /// ## `ranges`
+<a href=#161 id=161 data-nosnippet>161</a>    /// location to
+<a href=#162 id=162 data-nosnippet>162</a>    ///   store a pointer to an array of ranges. The array will be of length
+<a href=#163 id=163 data-nosnippet>163</a>    ///   `2*n_ranges`, with each range starting at `(*ranges)[2*n]` and of
+<a href=#164 id=164 data-nosnippet>164</a>    ///   width `(*ranges)[2*n + 1] - (*ranges)[2*n]`. This array must be freed
+<a href=#165 id=165 data-nosnippet>165</a>    ///   with g_free(). The coordinates are relative to the layout and are in
+<a href=#166 id=166 data-nosnippet>166</a>    ///   Pango units.
+<a href=#167 id=167 data-nosnippet>167</a>    </span><span class="attr">#[doc(alias = <span class="string">"pango_layout_line_get_x_ranges"</span>)]
+<a href=#168 id=168 data-nosnippet>168</a>    #[doc(alias = <span class="string">"get_x_ranges"</span>)]
+<a href=#169 id=169 data-nosnippet>169</a>    </span><span class="kw">pub fn </span>x_ranges(<span class="kw-2">&amp;</span><span class="self">self</span>, start_index: <a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a>, end_index: <a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a>) -&gt; <a href="https://doc.rust-lang.org/nightly/alloc/vec/struct.Vec.html">Vec</a>&lt;<a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a>&gt; {
+<a href=#170 id=170 data-nosnippet>170</a>        <a href="https://doc.rust-lang.org/nightly/core/macro.assert.html">assert!</a>(
+<a href=#171 id=171 data-nosnippet>171</a>            start_index &lt;= end_index,
+<a href=#172 id=172 data-nosnippet>172</a>            <span class="string">"start_index must not be greater than end_index"
+<a href=#173 id=173 data-nosnippet>173</a>        </span>);
+<a href=#174 id=174 data-nosnippet>174</a>        <span class="kw">unsafe </span>{
+<a href=#175 id=175 data-nosnippet>175</a>            <a href="https://doc.rust-lang.org/nightly/core/macro.assert.html">assert!</a>(
+<a href=#176 id=176 data-nosnippet>176</a>                !(<span class="kw-2">*</span><span class="self">self</span>.as_ptr()).layout.is_null(),
+<a href=#177 id=177 data-nosnippet>177</a>                <span class="string">"the line is no longer part of its layout"
+<a href=#178 id=178 data-nosnippet>178</a>            </span>);
+<a href=#179 id=179 data-nosnippet>179</a>            <span class="kw">let </span><span class="kw-2">mut </span>ranges = std::ptr::<a href="https://doc.rust-lang.org/nightly/core/ptr/fn.null_mut.html">null_mut</a>();
+<a href=#180 id=180 data-nosnippet>180</a>            <span class="kw">let </span><span class="kw-2">mut </span>n_ranges = std::mem::<a href="https://doc.rust-lang.org/nightly/core/mem/maybe_uninit/union.MaybeUninit.html">MaybeUninit</a>::<a href="https://doc.rust-lang.org/nightly/core/mem/maybe_uninit/union.MaybeUninit.html#method.uninit">uninit</a>();
+<a href=#181 id=181 data-nosnippet>181</a>            ffi::<a href="../../pango_sys/fn.pango_layout_line_get_x_ranges.html">pango_layout_line_get_x_ranges</a>(
+<a href=#182 id=182 data-nosnippet>182</a>                <a class="self" href="#169">self</a>.<a href="../../glib/translate/trait.ToGlibPtr.html#tymethod.to_glib_none">to_glib_none</a>().<span class="number">0</span>,
+<a href=#183 id=183 data-nosnippet>183</a>                <a href="#169">start_index</a>,
+<a href=#184 id=184 data-nosnippet>184</a>                <a href="#169">end_index</a>,
+<a href=#185 id=185 data-nosnippet>185</a>                <span class="kw-2">&amp;mut </span><a href="#179">ranges</a>,
+<a href=#186 id=186 data-nosnippet>186</a>                <a href="#180">n_ranges</a>.<a href="https://doc.rust-lang.org/nightly/core/mem/maybe_uninit/union.MaybeUninit.html#method.as_mut_ptr">as_mut_ptr</a>(),
+<a href=#187 id=187 data-nosnippet>187</a>            );
+<a href=#188 id=188 data-nosnippet>188</a>            FromGlibContainer::<a href="../../glib/translate/trait.FromGlibContainer.html#tymethod.from_glib_full_num">from_glib_full_num</a>(<a href="#179">ranges</a>, <span class="number">2 </span>* <a href="#180">n_ranges</a>.<a href="https://doc.rust-lang.org/nightly/core/mem/maybe_uninit/union.MaybeUninit.html#method.assume_init">assume_init</a>() <span class="kw">as </span><a href="https://doc.rust-lang.org/nightly/std/primitive.usize.html">usize</a>)
+<a href=#189 id=189 data-nosnippet>189</a>        }
+<a href=#190 id=190 data-nosnippet>190</a>    }
+<a href=#191 id=191 data-nosnippet>191</a>}
 </code></pre></div></section></main></body></html>
