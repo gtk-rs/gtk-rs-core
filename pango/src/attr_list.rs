@@ -40,6 +40,16 @@ impl AttrList {
     #[doc(alias = "pango_attr_list_filter")]
     #[must_use]
     pub fn filter<P: FnMut(&Attribute) -> bool>(&mut self, func: P) -> Option<AttrList> {
+        // SAFETY: We have mutable access to the list.
+        unsafe { self.filter_impl(func) }
+    }
+
+    // rustdoc-stripper-ignore-next
+    /// # Safety
+    ///
+    /// Unless the caller has mutable access to the list, `func` must only
+    /// inspect the attributes and always return `false`.
+    unsafe fn filter_impl<P: FnMut(&Attribute) -> bool>(&self, func: P) -> Option<AttrList> {
         let mut func_data: P = func;
         unsafe extern "C" fn func_func<P: FnMut(&Attribute) -> bool>(
             attribute: *mut ffi::PangoAttribute,
@@ -95,13 +105,14 @@ impl AttrList {
     pub fn splice(&mut self, other: &AttrList, pos: i32, len: i32) {
         assert!(pos >= 0 && len >= 0, "pos and len must not be negative");
         // pango_attr_list_splice() passes each attribute of `other` to
-        // pango_attr_list_change(). The callback never matches, so filter() only
-        // reads the list, and clone() only takes a reference to it.
+        // pango_attr_list_change().
         let mut inverted = false;
-        let _ = other.clone().filter(|attr| {
+        let check_range = |attr: &Attribute| {
             inverted |= attr.start_index() > attr.end_index();
             false
-        });
+        };
+        // SAFETY: check_range always returns false, so Pango removes no attributes.
+        let _ = unsafe { other.filter_impl(check_range) };
         assert!(!inverted, "start_index must not be greater than end_index");
         unsafe {
             ffi::pango_attr_list_splice(self.to_glib_none().0, other.to_glib_none().0, pos, len);
