@@ -60,6 +60,10 @@ where
     NameAcquired: Fn(DBusConnection, &str) + 'static,
     NameLost: Fn(DBusConnection, &str) + 'static,
 {
+    assert!(
+        crate::dbus_is_name(name) && !crate::dbus_is_unique_name(name),
+        "Invalid well-known D-Bus name: {name}",
+    );
     unsafe {
         let id = ffi::g_bus_own_name_on_connection_with_closures(
             connection.to_glib_none().0,
@@ -68,7 +72,7 @@ where
             own_closure(name_acquired).to_glib_none().0,
             own_closure(name_lost).to_glib_none().0,
         );
-        OwnerId(NonZeroU32::new_unchecked(id))
+        OwnerId(NonZeroU32::new(id).expect("Failed to own D-Bus name"))
     }
 }
 
@@ -86,6 +90,10 @@ where
     NameAcquired: Fn(DBusConnection, &str) + 'static,
     NameLost: Fn(Option<DBusConnection>, &str) + 'static,
 {
+    assert!(
+        crate::dbus_is_name(name) && !crate::dbus_is_unique_name(name),
+        "Invalid well-known D-Bus name: {name}",
+    );
     unsafe {
         let id = ffi::g_bus_own_name_with_closures(
             bus_type.into_glib(),
@@ -102,7 +110,7 @@ where
             .to_glib_none()
             .0,
         );
-        OwnerId(NonZeroU32::new_unchecked(id))
+        OwnerId(NonZeroU32::new(id).expect("Failed to own D-Bus name"))
     }
 }
 
@@ -125,6 +133,7 @@ where
     NameAppeared: Fn(DBusConnection, &str, &str) + 'static,
     NameVanished: Fn(DBusConnection, &str) + 'static,
 {
+    assert!(crate::dbus_is_name(name), "Invalid D-Bus name: {name}");
     unsafe {
         let id = ffi::g_bus_watch_name_on_connection_with_closures(
             connection.to_glib_none().0,
@@ -133,7 +142,7 @@ where
             appeared_closure(name_appeared).to_glib_none().0,
             vanished_closure(name_vanished).to_glib_none().0,
         );
-        WatcherId(NonZeroU32::new_unchecked(id))
+        WatcherId(NonZeroU32::new(id).expect("Failed to watch D-Bus name"))
     }
 }
 
@@ -149,6 +158,7 @@ where
     NameAppeared: Fn(DBusConnection, &str, &str) + 'static,
     NameVanished: Fn(DBusConnection, &str) + 'static,
 {
+    assert!(crate::dbus_is_name(name), "Invalid D-Bus name: {name}");
     unsafe {
         let id = ffi::g_bus_watch_name_with_closures(
             bus_type.into_glib(),
@@ -157,7 +167,7 @@ where
             appeared_closure(name_appeared).to_glib_none().0,
             vanished_closure(name_vanished).to_glib_none().0,
         );
-        WatcherId(NonZeroU32::new_unchecked(id))
+        WatcherId(NonZeroU32::new(id).expect("Failed to watch D-Bus name"))
     }
 }
 
@@ -165,5 +175,39 @@ where
 pub fn bus_unwatch_name(watcher_id: WatcherId) {
     unsafe {
         ffi::g_bus_unwatch_name(watcher_id.0.into());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bus_name_preconditions() {
+        assert!(
+            std::panic::catch_unwind(|| {
+                let _ = bus_own_name(
+                    BusType::Session,
+                    ":1.42",
+                    BusNameOwnerFlags::NONE,
+                    |_, _| {},
+                    |_, _| {},
+                    |_, _| {},
+                );
+            })
+            .is_err()
+        );
+        assert!(
+            std::panic::catch_unwind(|| {
+                let _ = bus_watch_name(
+                    BusType::Session,
+                    "invalid",
+                    BusNameWatcherFlags::NONE,
+                    |_, _, _| {},
+                    |_, _| {},
+                );
+            })
+            .is_err()
+        );
     }
 }
