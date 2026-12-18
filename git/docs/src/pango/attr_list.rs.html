@@ -230,56 +230,71 @@
 <a href=#157 id=157 data-nosnippet>157</a>        }
 <a href=#158 id=158 data-nosnippet>158</a>    }
 <a href=#159 id=159 data-nosnippet>159</a>
-<a href=#160 id=160 data-nosnippet>160</a>    <span class="doccomment">/// Update indices of attributes in @self for a change in the
-<a href=#161 id=161 data-nosnippet>161</a>    /// text they refer to.
+<a href=#160 id=160 data-nosnippet>160</a>    <span class="comment">// rustdoc-stripper-ignore-next
+<a href=#161 id=161 data-nosnippet>161</a>    </span><span class="doccomment">/// # Panics
 <a href=#162 id=162 data-nosnippet>162</a>    ///
-<a href=#163 id=163 data-nosnippet>163</a>    /// The change that this function applies is removing @remove
-<a href=#164 id=164 data-nosnippet>164</a>    /// bytes at position @pos and inserting @add bytes instead.
-<a href=#165 id=165 data-nosnippet>165</a>    ///
-<a href=#166 id=166 data-nosnippet>166</a>    /// Attributes that fall entirely in the (@pos, @pos + @remove)
-<a href=#167 id=167 data-nosnippet>167</a>    /// range are removed.
+<a href=#163 id=163 data-nosnippet>163</a>    /// Panics if `pos`, `remove` or `add` is negative, or if `pos + remove` or
+<a href=#164 id=164 data-nosnippet>164</a>    /// `pos + add` does not fit in an `i32`.
+<a href=#165 id=165 data-nosnippet>165</a>    </span><span class="comment">// rustdoc-stripper-ignore-next-stop
+<a href=#166 id=166 data-nosnippet>166</a>    </span><span class="doccomment">/// Update indices of attributes in @self for a change in the
+<a href=#167 id=167 data-nosnippet>167</a>    /// text they refer to.
 <a href=#168 id=168 data-nosnippet>168</a>    ///
-<a href=#169 id=169 data-nosnippet>169</a>    /// Attributes that start or end inside the (@pos, @pos + @remove)
-<a href=#170 id=170 data-nosnippet>170</a>    /// range are shortened to reflect the removal.
+<a href=#169 id=169 data-nosnippet>169</a>    /// The change that this function applies is removing @remove
+<a href=#170 id=170 data-nosnippet>170</a>    /// bytes at position @pos and inserting @add bytes instead.
 <a href=#171 id=171 data-nosnippet>171</a>    ///
-<a href=#172 id=172 data-nosnippet>172</a>    /// Attributes start and end positions are updated if they are
-<a href=#173 id=173 data-nosnippet>173</a>    /// behind @pos + @remove.
-<a href=#174 id=174 data-nosnippet>174</a>    /// ## `pos`
-<a href=#175 id=175 data-nosnippet>175</a>    /// the position of the change
-<a href=#176 id=176 data-nosnippet>176</a>    /// ## `remove`
-<a href=#177 id=177 data-nosnippet>177</a>    /// the number of removed bytes
-<a href=#178 id=178 data-nosnippet>178</a>    /// ## `add`
-<a href=#179 id=179 data-nosnippet>179</a>    /// the number of added bytes
-<a href=#180 id=180 data-nosnippet>180</a>    </span><span class="attr">#[cfg(feature = <span class="string">"v1_44"</span>)]
-<a href=#181 id=181 data-nosnippet>181</a>    #[cfg_attr(docsrs, doc(cfg(feature = <span class="string">"v1_44"</span>)))]
-<a href=#182 id=182 data-nosnippet>182</a>    #[doc(alias = <span class="string">"pango_attr_list_update"</span>)]
-<a href=#183 id=183 data-nosnippet>183</a>    </span><span class="kw">pub fn </span>update(<span class="kw-2">&amp;mut </span><span class="self">self</span>, pos: <a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a>, remove: <a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a>, add: <a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a>) {
-<a href=#184 id=184 data-nosnippet>184</a>        <span class="kw">unsafe </span>{
-<a href=#185 id=185 data-nosnippet>185</a>            ffi::<a href="../../pango_sys/fn.pango_attr_list_update.html">pango_attr_list_update</a>(<a class="self" href="#183">self</a>.<a href="../../glib/translate/trait.ToGlibPtr.html#tymethod.to_glib_none">to_glib_none</a>().<span class="number">0</span>, <a href="#183">pos</a>, <a href="#183">remove</a>, <a href="#183">add</a>);
-<a href=#186 id=186 data-nosnippet>186</a>        }
-<a href=#187 id=187 data-nosnippet>187</a>    }
-<a href=#188 id=188 data-nosnippet>188</a>}
-<a href=#189 id=189 data-nosnippet>189</a>
-<a href=#190 id=190 data-nosnippet>190</a><span class="attr">#[cfg(feature = <span class="string">"v1_46"</span>)]
-<a href=#191 id=191 data-nosnippet>191</a>#[cfg_attr(docsrs, doc(cfg(feature = <span class="string">"v1_46"</span>)))]
-<a href=#192 id=192 data-nosnippet>192</a></span><span class="kw">impl </span><a href="https://doc.rust-lang.org/nightly/core/cmp/trait.PartialEq.html">PartialEq</a> <span class="kw">for </span><a href="auto/attr_list.rs.html#11-31">AttrList</a> {
-<a href=#193 id=193 data-nosnippet>193</a>    <span class="attr">#[inline]
-<a href=#194 id=194 data-nosnippet>194</a>    </span><span class="kw">fn </span>eq(<span class="kw-2">&amp;</span><span class="self">self</span>, other: <span class="kw-2">&amp;</span><span class="self">Self</span>) -&gt; <a href="https://doc.rust-lang.org/nightly/std/primitive.bool.html">bool</a> {
-<a href=#195 id=195 data-nosnippet>195</a>        <a class="self" href="#194">self</a>.<a href="#36-43">equal</a>(<a href="#194">other</a>)
-<a href=#196 id=196 data-nosnippet>196</a>    }
-<a href=#197 id=197 data-nosnippet>197</a>}
-<a href=#198 id=198 data-nosnippet>198</a>
-<a href=#199 id=199 data-nosnippet>199</a><span class="attr">#[cfg(feature = <span class="string">"v1_46"</span>)]
-<a href=#200 id=200 data-nosnippet>200</a>#[cfg_attr(docsrs, doc(cfg(feature = <span class="string">"v1_46"</span>)))]
-<a href=#201 id=201 data-nosnippet>201</a></span><span class="kw">impl </span><a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Eq.html">Eq</a> <span class="kw">for </span><a href="auto/attr_list.rs.html#11-31">AttrList</a> {}
-<a href=#202 id=202 data-nosnippet>202</a>
-<a href=#203 id=203 data-nosnippet>203</a><span class="attr">#[cfg(feature = <span class="string">"v1_50"</span>)]
-<a href=#204 id=204 data-nosnippet>204</a>#[cfg_attr(docsrs, doc(cfg(feature = <span class="string">"v1_50"</span>)))]
-<a href=#205 id=205 data-nosnippet>205</a></span><span class="kw">impl </span><a href="https://doc.rust-lang.org/nightly/core/str/traits/trait.FromStr.html">std::str::FromStr</a> <span class="kw">for </span><a href="auto/attr_list.rs.html#11-31">AttrList</a> {
-<a href=#206 id=206 data-nosnippet>206</a>    <span class="kw">type </span><span class="prelude-val">Err </span>= glib::<a href="../../glib/error/struct.BoolError.html">BoolError</a>;
-<a href=#207 id=207 data-nosnippet>207</a>
-<a href=#208 id=208 data-nosnippet>208</a>    <span class="kw">fn </span>from_str(s: <span class="kw-2">&amp;</span><a href="https://doc.rust-lang.org/nightly/std/primitive.str.html">str</a>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html">Result</a>&lt;<span class="self">Self</span>, <span class="self">Self</span>::Err&gt; {
-<a href=#209 id=209 data-nosnippet>209</a>        <span class="self">Self</span>::<a href="auto/attr_list.rs.html#132-137">from_string</a>(<a href="#208">s</a>)
-<a href=#210 id=210 data-nosnippet>210</a>    }
-<a href=#211 id=211 data-nosnippet>211</a>}
+<a href=#172 id=172 data-nosnippet>172</a>    /// Attributes that fall entirely in the (@pos, @pos + @remove)
+<a href=#173 id=173 data-nosnippet>173</a>    /// range are removed.
+<a href=#174 id=174 data-nosnippet>174</a>    ///
+<a href=#175 id=175 data-nosnippet>175</a>    /// Attributes that start or end inside the (@pos, @pos + @remove)
+<a href=#176 id=176 data-nosnippet>176</a>    /// range are shortened to reflect the removal.
+<a href=#177 id=177 data-nosnippet>177</a>    ///
+<a href=#178 id=178 data-nosnippet>178</a>    /// Attributes start and end positions are updated if they are
+<a href=#179 id=179 data-nosnippet>179</a>    /// behind @pos + @remove.
+<a href=#180 id=180 data-nosnippet>180</a>    /// ## `pos`
+<a href=#181 id=181 data-nosnippet>181</a>    /// the position of the change
+<a href=#182 id=182 data-nosnippet>182</a>    /// ## `remove`
+<a href=#183 id=183 data-nosnippet>183</a>    /// the number of removed bytes
+<a href=#184 id=184 data-nosnippet>184</a>    /// ## `add`
+<a href=#185 id=185 data-nosnippet>185</a>    /// the number of added bytes
+<a href=#186 id=186 data-nosnippet>186</a>    </span><span class="attr">#[cfg(feature = <span class="string">"v1_44"</span>)]
+<a href=#187 id=187 data-nosnippet>187</a>    #[cfg_attr(docsrs, doc(cfg(feature = <span class="string">"v1_44"</span>)))]
+<a href=#188 id=188 data-nosnippet>188</a>    #[doc(alias = <span class="string">"pango_attr_list_update"</span>)]
+<a href=#189 id=189 data-nosnippet>189</a>    </span><span class="kw">pub fn </span>update(<span class="kw-2">&amp;mut </span><span class="self">self</span>, pos: <a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a>, remove: <a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a>, add: <a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a>) {
+<a href=#190 id=190 data-nosnippet>190</a>        <a href="https://doc.rust-lang.org/nightly/core/macro.assert.html">assert!</a>(
+<a href=#191 id=191 data-nosnippet>191</a>            pos &gt;= <span class="number">0 </span>&amp;&amp; remove &gt;= <span class="number">0 </span>&amp;&amp; add &gt;= <span class="number">0</span>,
+<a href=#192 id=192 data-nosnippet>192</a>            <span class="string">"pos, remove and add must not be negative"
+<a href=#193 id=193 data-nosnippet>193</a>        </span>);
+<a href=#194 id=194 data-nosnippet>194</a>        <span class="comment">// pango_attr_list_update() computes `pos + remove` and `pos + add` as C ints.
+<a href=#195 id=195 data-nosnippet>195</a>        </span><a href="https://doc.rust-lang.org/nightly/core/macro.assert.html">assert!</a>(
+<a href=#196 id=196 data-nosnippet>196</a>            pos.checked_add(remove).is_some() &amp;&amp; pos.checked_add(add).is_some(),
+<a href=#197 id=197 data-nosnippet>197</a>            <span class="string">"pos + remove and pos + add must fit in an i32"
+<a href=#198 id=198 data-nosnippet>198</a>        </span>);
+<a href=#199 id=199 data-nosnippet>199</a>        <span class="kw">unsafe </span>{
+<a href=#200 id=200 data-nosnippet>200</a>            ffi::<a href="../../pango_sys/fn.pango_attr_list_update.html">pango_attr_list_update</a>(<a class="self" href="#189">self</a>.<a href="../../glib/translate/trait.ToGlibPtr.html#tymethod.to_glib_none">to_glib_none</a>().<span class="number">0</span>, <a href="#189">pos</a>, <a href="#189">remove</a>, <a href="#189">add</a>);
+<a href=#201 id=201 data-nosnippet>201</a>        }
+<a href=#202 id=202 data-nosnippet>202</a>    }
+<a href=#203 id=203 data-nosnippet>203</a>}
+<a href=#204 id=204 data-nosnippet>204</a>
+<a href=#205 id=205 data-nosnippet>205</a><span class="attr">#[cfg(feature = <span class="string">"v1_46"</span>)]
+<a href=#206 id=206 data-nosnippet>206</a>#[cfg_attr(docsrs, doc(cfg(feature = <span class="string">"v1_46"</span>)))]
+<a href=#207 id=207 data-nosnippet>207</a></span><span class="kw">impl </span><a href="https://doc.rust-lang.org/nightly/core/cmp/trait.PartialEq.html">PartialEq</a> <span class="kw">for </span><a href="auto/attr_list.rs.html#11-31">AttrList</a> {
+<a href=#208 id=208 data-nosnippet>208</a>    <span class="attr">#[inline]
+<a href=#209 id=209 data-nosnippet>209</a>    </span><span class="kw">fn </span>eq(<span class="kw-2">&amp;</span><span class="self">self</span>, other: <span class="kw-2">&amp;</span><span class="self">Self</span>) -&gt; <a href="https://doc.rust-lang.org/nightly/std/primitive.bool.html">bool</a> {
+<a href=#210 id=210 data-nosnippet>210</a>        <a class="self" href="#209">self</a>.<a href="#36-43">equal</a>(<a href="#209">other</a>)
+<a href=#211 id=211 data-nosnippet>211</a>    }
+<a href=#212 id=212 data-nosnippet>212</a>}
+<a href=#213 id=213 data-nosnippet>213</a>
+<a href=#214 id=214 data-nosnippet>214</a><span class="attr">#[cfg(feature = <span class="string">"v1_46"</span>)]
+<a href=#215 id=215 data-nosnippet>215</a>#[cfg_attr(docsrs, doc(cfg(feature = <span class="string">"v1_46"</span>)))]
+<a href=#216 id=216 data-nosnippet>216</a></span><span class="kw">impl </span><a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Eq.html">Eq</a> <span class="kw">for </span><a href="auto/attr_list.rs.html#11-31">AttrList</a> {}
+<a href=#217 id=217 data-nosnippet>217</a>
+<a href=#218 id=218 data-nosnippet>218</a><span class="attr">#[cfg(feature = <span class="string">"v1_50"</span>)]
+<a href=#219 id=219 data-nosnippet>219</a>#[cfg_attr(docsrs, doc(cfg(feature = <span class="string">"v1_50"</span>)))]
+<a href=#220 id=220 data-nosnippet>220</a></span><span class="kw">impl </span><a href="https://doc.rust-lang.org/nightly/core/str/traits/trait.FromStr.html">std::str::FromStr</a> <span class="kw">for </span><a href="auto/attr_list.rs.html#11-31">AttrList</a> {
+<a href=#221 id=221 data-nosnippet>221</a>    <span class="kw">type </span><span class="prelude-val">Err </span>= glib::<a href="../../glib/error/struct.BoolError.html">BoolError</a>;
+<a href=#222 id=222 data-nosnippet>222</a>
+<a href=#223 id=223 data-nosnippet>223</a>    <span class="kw">fn </span>from_str(s: <span class="kw-2">&amp;</span><a href="https://doc.rust-lang.org/nightly/std/primitive.str.html">str</a>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html">Result</a>&lt;<span class="self">Self</span>, <span class="self">Self</span>::Err&gt; {
+<a href=#224 id=224 data-nosnippet>224</a>        <span class="self">Self</span>::<a href="auto/attr_list.rs.html#132-137">from_string</a>(<a href="#223">s</a>)
+<a href=#225 id=225 data-nosnippet>225</a>    }
+<a href=#226 id=226 data-nosnippet>226</a>}
 </code></pre></div></section></main></body></html>
