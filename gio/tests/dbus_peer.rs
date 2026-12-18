@@ -147,6 +147,40 @@ fn test_gdbus_peer_connection() {
         let server = server.await.unwrap();
         let client = client.await.unwrap();
 
+        let interface_info = DBusNodeInfo::for_xml(EXAMPLE_XML)
+            .unwrap()
+            .lookup_interface("com.github.gtk_rs")
+            .unwrap();
+        assert!(
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                let _ = server
+                    .register_object("INVALID OBJECT PATH", &interface_info)
+                    .build();
+            }))
+            .is_err()
+        );
+        let actions = gio::SimpleActionGroup::new();
+        assert!(
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                let _ = server.export_action_group("INVALID", &actions);
+            }))
+            .is_err()
+        );
+        assert!(
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                let _ = server.subscribe_to_signal(
+                    Some("com.github.gtk_rs"),
+                    None,
+                    None,
+                    None,
+                    None,
+                    gio::DBusSignalFlags::NONE,
+                    |_| {},
+                );
+            }))
+            .is_err()
+        );
+
         dbg!("calling method");
 
         let result = client
