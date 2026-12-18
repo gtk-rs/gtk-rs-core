@@ -927,7 +927,7 @@ impl StrV {
     }
 
     // rustdoc-stripper-ignore-next
-    /// Shortens the slice by keeping the last `len` items.
+    /// Shortens the slice by keeping the first `len` items.
     ///
     /// If there are fewer than `len` items then this has no effect.
     #[inline]
