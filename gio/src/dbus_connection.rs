@@ -3,8 +3,8 @@
 use std::{boxed::Box as Box_, future::Future, marker::PhantomData, num::NonZeroU32};
 
 use crate::{
-    ActionGroup, DBusConnection, DBusInterfaceInfo, DBusMessage, DBusMethodInvocation,
-    DBusSignalFlags, MenuModel, ffi,
+    ActionGroup, DBusConnection, DBusConnectionFlags, DBusInterfaceInfo, DBusMessage,
+    DBusMethodInvocation, DBusSignalFlags, MenuModel, ffi,
 };
 use futures_channel::mpsc;
 use futures_core::{FusedStream, Stream};
@@ -366,6 +366,16 @@ impl<'a> RegistrationBuilder<'a> {
     }
 
     pub fn build(self) -> Result<RegistrationId, glib::Error> {
+        assert!(
+            glib::Variant::is_object_path(self.object_path),
+            "Invalid D-Bus object path: {}",
+            self.object_path,
+        );
+        let interface_name = self.interface_info.name();
+        assert!(
+            crate::dbus_is_interface_name(interface_name),
+            "Invalid D-Bus interface name: {interface_name}",
+        );
         unsafe {
             let mut error = std::ptr::null_mut();
             let id = ffi::g_dbus_connection_register_object_with_closures(
@@ -449,7 +459,9 @@ impl<'a> RegistrationBuilder<'a> {
             );
 
             if error.is_null() {
-                Ok(RegistrationId(NonZeroU32::new_unchecked(id)))
+                Ok(RegistrationId(
+                    NonZeroU32::new(id).expect("Failed to register D-Bus object"),
+                ))
             } else {
                 Err(from_glib_full(error))
             }
@@ -497,6 +509,10 @@ impl DBusConnection {
         object_path: &str,
         action_group: &P,
     ) -> Result<ActionGroupExportId, glib::Error> {
+        assert!(
+            glib::Variant::is_object_path(object_path),
+            "Invalid D-Bus object path: {object_path}",
+        );
         unsafe {
             let mut error = std::ptr::null_mut();
             let id = ffi::g_dbus_connection_export_action_group(
@@ -506,7 +522,9 @@ impl DBusConnection {
                 &mut error,
             );
             if error.is_null() {
-                Ok(ActionGroupExportId(NonZeroU32::new_unchecked(id)))
+                Ok(ActionGroupExportId(
+                    NonZeroU32::new(id).expect("Failed to export action group"),
+                ))
             } else {
                 Err(from_glib_full(error))
             }
@@ -526,6 +544,10 @@ impl DBusConnection {
         object_path: &str,
         menu: &P,
     ) -> Result<MenuModelExportId, glib::Error> {
+        assert!(
+            glib::Variant::is_object_path(object_path),
+            "Invalid D-Bus object path: {object_path}",
+        );
         unsafe {
             let mut error = std::ptr::null_mut();
             let id = ffi::g_dbus_connection_export_menu_model(
@@ -535,7 +557,9 @@ impl DBusConnection {
                 &mut error,
             );
             if error.is_null() {
-                Ok(MenuModelExportId(NonZeroU32::new_unchecked(id)))
+                Ok(MenuModelExportId(
+                    NonZeroU32::new(id).expect("Failed to export menu model"),
+                ))
             } else {
                 Err(from_glib_full(error))
             }
@@ -586,14 +610,21 @@ impl DBusConnection {
         }
         let destroy_call3 = Some(user_data_free_func_func::<P> as _);
         let super_callback0: Box_<P> = filter_function_data;
+        let raw_filter = Box_::into_raw(super_callback0);
         unsafe {
             let id = ffi::g_dbus_connection_add_filter(
                 self.to_glib_none().0,
                 filter_function,
-                Box_::into_raw(super_callback0) as *mut _,
+                raw_filter as *mut _,
                 destroy_call3,
             );
-            FilterId(NonZeroU32::new_unchecked(id))
+            match NonZeroU32::new(id) {
+                Some(id) => FilterId(id),
+                None => {
+                    let _callback: Box_<P> = Box_::from_raw(raw_filter);
+                    panic!("Failed to add D-Bus message filter");
+                }
+            }
         }
     }
 
@@ -662,6 +693,41 @@ impl DBusConnection {
         flags: DBusSignalFlags,
         callback: P,
     ) -> SignalSubscriptionId {
+        if let Some(sender) = sender {
+            assert!(
+                crate::dbus_is_name(sender),
+                "Invalid D-Bus sender name: {sender}",
+            );
+            assert!(
+                self.flags()
+                    .contains(DBusConnectionFlags::MESSAGE_BUS_CONNECTION),
+                "D-Bus signal subscription with a sender requires a message bus connection",
+            );
+        }
+        if let Some(interface_name) = interface_name {
+            assert!(
+                crate::dbus_is_interface_name(interface_name),
+                "Invalid D-Bus interface name: {interface_name}",
+            );
+        }
+        if let Some(member) = member {
+            assert!(
+                crate::dbus_is_member_name(member),
+                "Invalid D-Bus member name: {member}",
+            );
+        }
+        if let Some(object_path) = object_path {
+            assert!(
+                glib::Variant::is_object_path(object_path),
+                "Invalid D-Bus object path: {object_path}",
+            );
+        }
+        assert!(
+            !(flags.contains(DBusSignalFlags::MATCH_ARG0_PATH)
+                && flags.contains(DBusSignalFlags::MATCH_ARG0_NAMESPACE)),
+            "MATCH_ARG0_PATH and MATCH_ARG0_NAMESPACE cannot be used together",
+        );
+
         let callback_data: Box_<P> = Box_::new(callback);
         unsafe extern "C" fn callback_func<
             P: Fn(&DBusConnection, &str, &str, &str, &str, &glib::Variant) + 'static,
@@ -704,6 +770,7 @@ impl DBusConnection {
         }
         let destroy_call9 = Some(user_data_free_func_func::<P> as _);
         let super_callback0: Box_<P> = callback_data;
+        let raw_callback = Box_::into_raw(super_callback0);
         unsafe {
             let id = ffi::g_dbus_connection_signal_subscribe(
                 self.to_glib_none().0,
@@ -714,10 +781,16 @@ impl DBusConnection {
                 arg0.to_glib_none().0,
                 flags.into_glib(),
                 callback,
-                Box_::into_raw(super_callback0) as *mut _,
+                raw_callback as *mut _,
                 destroy_call9,
             );
-            SignalSubscriptionId(NonZeroU32::new_unchecked(id))
+            match NonZeroU32::new(id) {
+                Some(id) => SignalSubscriptionId(id),
+                None => {
+                    let _callback: Box_<P> = Box_::from_raw(raw_callback);
+                    panic!("Failed to subscribe to D-Bus signal");
+                }
+            }
         }
     }
 
