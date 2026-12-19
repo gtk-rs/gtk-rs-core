@@ -116,11 +116,6 @@ pub fn markup_parser_finish(
     }
 }
 
-#[doc(alias = "pango_markup_parser_new")]
-pub fn markup_parser_new(accel_marker: char) -> glib::MarkupParseContext {
-    unsafe { from_glib_none(ffi::pango_markup_parser_new(accel_marker.into_glib())) }
-}
-
 #[doc(alias = "pango_parse_markup")]
 pub fn parse_markup(
     markup_text: &str,
