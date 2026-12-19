@@ -157,3 +157,8 @@ pub fn itemize_with_base_dir(
         ))
     }
 }
+
+#[doc(alias = "pango_markup_parser_new")]
+pub fn markup_parser_new(accel_marker: char) -> glib::MarkupParseContext {
+    unsafe { from_glib_full(ffi::pango_markup_parser_new(accel_marker.into_glib())) }
+}
