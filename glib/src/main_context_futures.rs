@@ -74,6 +74,7 @@ impl TaskSource {
             // Poll the TaskSource and ensure we're never called again if the
             // contained Future resolved now.
             if let Poll::Ready(()) = source.poll() {
+                source.drop_finished_local_future();
                 ffi::G_SOURCE_REMOVE
             } else {
                 ffi::G_SOURCE_CONTINUE
@@ -237,6 +238,20 @@ impl TaskSource {
             ffi::g_source_unref(waker_source);
 
             from_glib_full(source)
+        }
+    }
+
+    // Drop a finished local future here, on the thread that owns it, instead of in `finalize()`.
+    //
+    // A `JoinHandle` keeps the `GSource` alive and can be dropped on any thread. If that happens
+    // after the main loop stopped, `finalize()` can't get the future back to its own thread and
+    // the `ThreadGuard` would panic inside a C callback, aborting the process.
+    fn drop_finished_local_future(&mut self) {
+        if matches!(self.future, FutureWrapper::NonSend(ref future) if future.is_owner()) {
+            let finished = FutureWrapper::Send(FutureObj::new(Box::new(std::future::ready(
+                Box::new(()) as Box<dyn Any + Send + 'static>,
+            ))));
+            drop(mem::replace(&mut self.future, finished));
         }
     }
 
@@ -805,6 +820,34 @@ mod tests {
         l.run();
 
         join_handle.join().unwrap();
+    }
+
+    #[test]
+    fn test_spawn_from_within_handle_outlives_main_loop() {
+        let c = MainContext::new();
+        let l = crate::MainLoop::new(Some(&c), false);
+        let (stopped_sender, stopped_receiver) = mpsc::channel();
+
+        let worker = thread::spawn({
+            let l = l.clone();
+            move || {
+                let handle = c.spawn_from_within(move || async move {
+                    l.quit();
+                });
+
+                // Drop the last references to the finished task and its main context on this
+                // thread, once nothing is running the main context anymore.
+                stopped_receiver.recv().unwrap();
+                drop(handle);
+                drop(c);
+            }
+        });
+
+        l.run();
+        drop(l);
+        stopped_sender.send(()).unwrap();
+
+        worker.join().unwrap();
     }
 
     #[test]
