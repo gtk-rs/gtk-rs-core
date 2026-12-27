@@ -214,10 +214,10 @@ pub use pdf::PdfSurface;
 #[cfg(feature = "ps")]
 #[cfg_attr(docsrs, doc(cfg(feature = "ps")))]
 pub use ps::PsSurface;
-#[cfg(any(feature = "pdf", feature = "svg", feature = "ps"))]
+#[cfg(any(feature = "pdf", feature = "svg", feature = "ps", feature = "script"))]
 #[cfg_attr(
     docsrs,
-    doc(cfg(any(feature = "pdf", feature = "svg", feature = "ps")))
+    doc(cfg(any(feature = "pdf", feature = "svg", feature = "ps", feature = "script")))
 )]
 pub use stream::StreamWithError;
 #[cfg(feature = "svg")]
@@ -280,7 +280,7 @@ mod surface_png;
 #[cfg(feature = "xcb")]
 mod xcb;
 
-#[cfg(any(feature = "pdf", feature = "svg", feature = "ps"))]
+#[cfg(any(feature = "pdf", feature = "svg", feature = "ps", feature = "script"))]
 #[macro_use]
 mod stream;
 #[cfg(feature = "pdf")]
