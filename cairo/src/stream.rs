@@ -5,15 +5,18 @@ use std::{
     cell::{Cell, RefCell},
     io,
     panic::AssertUnwindSafe,
-    ptr,
     rc::Rc,
 };
 
 use crate::ffi;
-use libc::{c_double, c_uchar, c_uint, c_void};
+use libc::{c_uchar, c_uint, c_void};
 
-use crate::{Error, Surface, UserDataKey};
+use crate::{Error, UserDataKey};
 
+#[cfg(any(feature = "pdf", feature = "svg", feature = "ps"))]
+use crate::Surface;
+
+#[cfg(any(feature = "pdf", feature = "svg", feature = "ps"))]
 macro_rules! for_stream_constructors {
     ($constructor_ffi: ident) => {
         /// Takes full ownership of the output stream,
@@ -64,6 +67,7 @@ macro_rules! for_stream_constructors {
     };
 }
 
+#[cfg(any(feature = "pdf", feature = "svg", feature = "ps"))]
 impl Surface {
     pub(crate) fn _for_stream<W: io::Write + 'static>(
         constructor: Constructor,
@@ -71,18 +75,11 @@ impl Surface {
         height: f64,
         stream: W,
     ) -> Result<Self, Error> {
-        let env_rc = Rc::new(CallbackEnvironment {
-            mutable: RefCell::new(MutableCallbackEnvironment {
-                stream: Some((Box::new(stream), None)),
-                unwind_payload: None,
-            }),
-            saw_already_borrowed: Cell::new(false),
-        });
-        let env: *const CallbackEnvironment = &*env_rc;
+        let (env, callback) = CallbackEnvironment::new(stream);
         unsafe {
-            let ptr = constructor(Some(write_callback::<W>), env as *mut c_void, width, height);
+            let ptr = constructor(callback, Rc::as_ptr(&env) as *mut c_void, width, height);
             let surface = Surface::from_raw_full(ptr)?;
-            surface.set_user_data(&STREAM_CALLBACK_ENVIRONMENT, env_rc)?;
+            surface.set_user_data(&STREAM_CALLBACK_ENVIRONMENT, env.clone())?;
             Ok(surface)
         }
     }
@@ -97,7 +94,7 @@ impl Surface {
             constructor,
             width,
             height,
-            RawStream(ptr::NonNull::new(stream).expect("NULL stream passed")),
+            RawStream(std::ptr::NonNull::new(stream).expect("NULL stream passed")),
         )
     }
 
@@ -124,22 +121,30 @@ impl Surface {
     pub fn finish_output_stream(&self) -> Result<Box<dyn Any>, StreamWithError> {
         self.finish();
 
-        let env = self
-            .user_data_ptr(&STREAM_CALLBACK_ENVIRONMENT)
-            .expect("surface without an output stream");
+        self.user_data(&STREAM_CALLBACK_ENVIRONMENT)
+            .expect("surface without an output stream")
+            .take_stream()
+    }
+}
 
-        // Safety: since `STREAM_CALLBACK_ENVIRONMENT` is private and we never
-        // call `set_user_data` again or `remove_user_data` with it,
-        // the contract of `get_user_data_ptr` says that the user data entry
-        // lives as long as the underlying `cairo_surface_t`
-        // which is at least as long as `self`.
-        let env = unsafe { &*env.as_ptr() };
+impl CallbackEnvironment {
+    pub(crate) fn new<W: io::Write + 'static>(stream: W) -> (Rc<Self>, ffi::cairo_write_func_t) {
+        let env = Rc::new(Self {
+            mutable: RefCell::new(MutableCallbackEnvironment {
+                stream: Some((Box::new(stream), None)),
+                unwind_payload: None,
+            }),
+            saw_already_borrowed: Cell::new(false),
+        });
+        (env, Some(write_callback::<W>))
+    }
 
-        if env.saw_already_borrowed.get() {
+    pub(crate) fn take_stream(&self) -> Result<Box<dyn Any>, StreamWithError> {
+        if self.saw_already_borrowed.get() {
             panic!("The output stream’s RefCell was already borrowed when cairo attempted a write")
         }
 
-        let mut mutable = env.mutable.borrow_mut();
+        let mut mutable = self.mutable.borrow_mut();
         if let Some(payload) = mutable.unwind_payload.take() {
             std::panic::resume_unwind(payload)
         }
@@ -179,16 +184,18 @@ impl From<StreamWithError> for io::Error {
     }
 }
 
+#[cfg(any(feature = "pdf", feature = "svg", feature = "ps"))]
 pub(crate) type Constructor = unsafe extern "C" fn(
     ffi::cairo_write_func_t,
     *mut c_void,
-    c_double,
-    c_double,
+    libc::c_double,
+    libc::c_double,
 ) -> *mut ffi::cairo_surface_t;
 
-static STREAM_CALLBACK_ENVIRONMENT: UserDataKey<CallbackEnvironment> = UserDataKey::new();
+pub(crate) static STREAM_CALLBACK_ENVIRONMENT: UserDataKey<CallbackEnvironment> =
+    UserDataKey::new();
 
-struct CallbackEnvironment {
+pub(crate) struct CallbackEnvironment {
     mutable: RefCell<MutableCallbackEnvironment>,
     saw_already_borrowed: Cell<bool>,
 }
@@ -205,13 +212,9 @@ extern "C" fn write_callback<W: io::Write + 'static>(
     data: *const c_uchar,
     length: c_uint,
 ) -> ffi::cairo_status_t {
-    // This is consistent with the type of `env` in `Surface::_for_stream`.
-    let env: *const CallbackEnvironment = env as _;
-
-    // Safety: the user data entry keeps `Rc<CallbackEnvironment>` alive
-    // until the surface is destroyed.
-    // If this is called by cairo, the surface is still alive.
-    let env: &CallbackEnvironment = unsafe { &*env };
+    // Safety: the constructor keeps the environment alive until the surface or
+    // device takes a reference through user data or is destroyed on error.
+    let env = unsafe { &*env.cast::<CallbackEnvironment>() };
 
     match env.mutable.try_borrow_mut() {
         Ok(mut mutable) => {
@@ -225,7 +228,7 @@ extern "C" fn write_callback<W: io::Write + 'static>(
                 unwind_payload: unwind_payload @ None,
             } = &mut *mutable
             {
-                // Safety: `write_callback<W>` was instantiated in `Surface::_for_stream`
+                // Safety: `write_callback<W>` was instantiated in `CallbackEnvironment::new`
                 // with a W parameter consistent with the box that was unsized to `Box<dyn Any>`.
                 let stream = unsafe { AnyExt::downcast_mut_unchecked::<W>(&mut **stream) };
                 // Safety: this is the callback contract from cairo’s API
@@ -255,8 +258,10 @@ extern "C" fn write_callback<W: io::Write + 'static>(
     Error::WriteError.into()
 }
 
-struct RawStream<W>(ptr::NonNull<W>);
+#[cfg(any(feature = "pdf", feature = "svg", feature = "ps"))]
+struct RawStream<W>(std::ptr::NonNull<W>);
 
+#[cfg(any(feature = "pdf", feature = "svg", feature = "ps"))]
 impl<W: io::Write> io::Write for RawStream<W> {
     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
         unsafe { (*self.0.as_ptr()).write(buf) }

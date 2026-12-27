@@ -4,15 +4,18 @@
 use std::ffi::CString;
 #[cfg(feature = "use_glib")]
 use std::marker::PhantomData;
-#[cfg(feature = "script")]
-use std::path::Path;
 use std::ptr;
+#[cfg(feature = "script")]
+use std::{any::Any, io, path::Path, rc::Rc};
 
 #[cfg(feature = "use_glib")]
 use glib::translate::*;
 
 #[cfg(feature = "script")]
-use crate::{Content, RecordingSurface, ScriptMode, Surface};
+use crate::{
+    Content, RecordingSurface, ScriptMode, StreamWithError, Surface,
+    stream::{CallbackEnvironment, STREAM_CALLBACK_ENVIRONMENT},
+};
 use crate::{DeviceType, Error, ffi, utils::status_to_result};
 
 #[derive(Debug)]
@@ -76,6 +79,47 @@ impl Device {
                 Some(Self::from_raw_full(p))
             }
         }
+    }
+
+    /// Creates a script device that takes ownership of the output stream.
+    ///
+    /// The stream must be `'static` because Cairo can keep the device alive
+    /// through other references. Use [`Self::finish_output_stream`] to recover it.
+    #[cfg(feature = "script")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "script")))]
+    #[doc(alias = "cairo_script_create_for_stream")]
+    pub fn create_for_stream<W: io::Write + 'static>(stream: W) -> Result<Self, Error> {
+        let (env, callback) = CallbackEnvironment::new(stream);
+        // Keep the local reference until after the device drops on either error path.
+        let device = unsafe {
+            let ptr = ffi::cairo_script_create_for_stream(callback, Rc::as_ptr(&env) as *mut _);
+            if ptr.is_null() {
+                return Err(Error::NoMemory);
+            }
+            Self::from_raw_full(ptr)
+        };
+        device.status()?;
+        device.set_user_data(&STREAM_CALLBACK_ENVIRONMENT, env.clone())?;
+        Ok(device)
+    }
+
+    /// Finishes the device and returns the stream passed to [`Self::create_for_stream`].
+    ///
+    /// Use [`Box::downcast`] to recover the concrete writer. If a write failed,
+    /// [`StreamWithError`] contains both the writer and the original I/O error.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the device has no output stream, if the stream was already
+    /// taken through any clone, or if a write panicked, reentered the writer,
+    /// or is still in progress.
+    #[cfg(feature = "script")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "script")))]
+    pub fn finish_output_stream(&self) -> Result<Box<dyn Any>, StreamWithError> {
+        self.finish();
+        self.user_data(&STREAM_CALLBACK_ENVIRONMENT)
+            .expect("device without an output stream")
+            .take_stream()
     }
 
     #[cfg(feature = "script")]
@@ -391,5 +435,83 @@ impl Drop for Device {
         unsafe {
             ffi::cairo_device_destroy(self.0.as_ptr());
         }
+    }
+}
+
+#[cfg(all(test, feature = "script"))]
+mod tests {
+    use std::{
+        cell::Cell,
+        io::{self, Cursor},
+        rc::Rc,
+    };
+
+    use super::Device;
+
+    fn check_comment(device: &Device, comment: &str) {
+        device.write_comment(comment);
+        let stream = device
+            .finish_output_stream()
+            .unwrap()
+            .downcast::<Cursor<Vec<u8>>>()
+            .unwrap();
+        assert!(
+            String::from_utf8(stream.into_inner())
+                .unwrap()
+                .contains(comment)
+        );
+    }
+
+    #[test]
+    fn script_output_stream() {
+        let device = Device::create_for_stream(Cursor::new(Vec::new())).unwrap();
+        check_comment(&device, "cairo-rs script output");
+    }
+
+    #[test]
+    fn script_output_stream_survives_clone() {
+        let device = Device::create_for_stream(Cursor::new(Vec::new())).unwrap();
+        let clone = device.clone();
+        drop(device);
+        check_comment(&clone, "written through the clone");
+    }
+
+    #[test]
+    fn script_output_stream_recovers_write_error() {
+        struct Writer(Rc<Cell<bool>>);
+
+        impl io::Write for Writer {
+            fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+                if self.0.get() {
+                    return Err(io::Error::new(
+                        io::ErrorKind::BrokenPipe,
+                        "script write failed",
+                    ));
+                }
+                Ok(buf.len())
+            }
+
+            fn flush(&mut self) -> io::Result<()> {
+                Ok(())
+            }
+        }
+
+        let fail = Rc::new(Cell::new(false));
+        let device = Device::create_for_stream(Writer(fail.clone())).unwrap();
+        fail.set(true);
+        device.write_comment("trigger write error");
+        let err = device.finish_output_stream().unwrap_err();
+        assert_eq!(err.error.kind(), io::ErrorKind::BrokenPipe);
+        assert_eq!(err.error.to_string(), "script write failed");
+        let writer = err.stream.downcast::<Writer>().unwrap();
+        assert!(Rc::ptr_eq(&writer.0, &fail));
+    }
+
+    #[test]
+    #[should_panic(expected = "output stream was already taken")]
+    fn script_output_stream_taken_twice() {
+        let device = Device::create_for_stream(Vec::new()).unwrap();
+        device.finish_output_stream().unwrap();
+        device.finish_output_stream().unwrap();
     }
 }
