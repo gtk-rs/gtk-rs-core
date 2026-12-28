@@ -258,10 +258,10 @@ extern "C" fn write_callback<W: io::Write + 'static>(
     Error::WriteError.into()
 }
 
-#[cfg(any(feature = "pdf", feature = "svg", feature = "ps"))]
-struct RawStream<W>(std::ptr::NonNull<W>);
+#[cfg(any(feature = "pdf", feature = "svg", feature = "ps", feature = "script"))]
+pub(crate) struct RawStream<W>(pub(crate) std::ptr::NonNull<W>);
 
-#[cfg(any(feature = "pdf", feature = "svg", feature = "ps"))]
+#[cfg(any(feature = "pdf", feature = "svg", feature = "ps", feature = "script"))]
 impl<W: io::Write> io::Write for RawStream<W> {
     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
         unsafe { (*self.0.as_ptr()).write(buf) }
