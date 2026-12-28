@@ -132,6 +132,14 @@ impl GStr {
         let s = unsafe { std::str::from_utf8_unchecked(b.get_unchecked(..nul_pos + 1)) };
         Ok(unsafe { mem::transmute::<&str, &GStr>(s) })
     }
+
+    // rustdoc-stripper-ignore-next
+    /// Borrows the underlying C value.
+    #[inline]
+    pub unsafe fn from_glib_ptr_borrow(ptr: &*mut c_char) -> &Self {
+        unsafe { Self::from_ptr(*ptr) }
+    }
+
     // rustdoc-stripper-ignore-next
     /// Wraps a raw C string with a safe GLib string wrapper. The provided C string **must** be
     /// valid UTF-8 and nul-terminated. All constraints from [`CStr::from_ptr`] also apply here.
