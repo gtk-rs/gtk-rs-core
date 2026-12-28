@@ -278,15 +278,27 @@ impl EnumValue {
 
     // rustdoc-stripper-ignore-next
     /// Get name corresponding to the value.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the value has no name, e.g. a zero `EnumValue` created from
+    /// [`EnumerationValue::ZERO`].
     #[doc(alias = "get_name")]
     pub fn name<'a>(&self) -> &'a str {
+        assert!(!self.0.value_name.is_null());
         unsafe { CStr::from_ptr(self.0.value_name).to_str().unwrap() }
     }
 
     // rustdoc-stripper-ignore-next
     /// Get nick corresponding to the value.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the value has no nick, e.g. a zero `EnumValue` created from
+    /// [`EnumerationValue::ZERO`].
     #[doc(alias = "get_nick")]
     pub fn nick<'a>(&self) -> &'a str {
+        assert!(!self.0.value_nick.is_null());
         unsafe { CStr::from_ptr(self.0.value_nick).to_str().unwrap() }
     }
 
@@ -873,15 +885,27 @@ impl FlagsValue {
 
     // rustdoc-stripper-ignore-next
     /// Get name corresponding to the value.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the value has no name, e.g. a zero `FlagsValue` created from
+    /// [`EnumerationValue::ZERO`].
     #[doc(alias = "get_name")]
     pub fn name<'a>(&self) -> &'a str {
+        assert!(!self.0.value_name.is_null());
         unsafe { CStr::from_ptr(self.0.value_name).to_str().unwrap() }
     }
 
     // rustdoc-stripper-ignore-next
     /// Get nick corresponding to the value.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the value has no nick, e.g. a zero `FlagsValue` created from
+    /// [`EnumerationValue::ZERO`].
     #[doc(alias = "get_nick")]
     pub fn nick<'a>(&self) -> &'a str {
+        assert!(!self.0.value_nick.is_null());
         unsafe { CStr::from_ptr(self.0.value_nick).to_str().unwrap() }
     }
 
@@ -1193,5 +1217,19 @@ mod tests {
         assert_eq!(values.len(), 0);
 
         assert_eq!(def1.value(), crate::BindingFlags::DEFAULT.bits());
+    }
+
+    #[test]
+    fn test_enum_value_zero_panics() {
+        let zero = <EnumValue as EnumerationValue<EnumValue>>::ZERO;
+        assert!(std::panic::catch_unwind(|| zero.name()).is_err());
+        assert!(std::panic::catch_unwind(|| zero.nick()).is_err());
+    }
+
+    #[test]
+    fn test_flags_value_zero_panics() {
+        let zero = <FlagsValue as EnumerationValue<FlagsValue>>::ZERO;
+        assert!(std::panic::catch_unwind(|| zero.name()).is_err());
+        assert!(std::panic::catch_unwind(|| zero.nick()).is_err());
     }
 }
