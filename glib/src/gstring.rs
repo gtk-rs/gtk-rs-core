@@ -1360,7 +1360,7 @@ impl GString {
     // rustdoc-stripper-ignore-next
     /// Consumes the `GString` and returns the underlying byte buffer.
     ///
-    /// The returned buffer is not guaranteed to contain a trailing nul-byte.
+    /// The returned buffer is guaranteed to not contain a trailing nul-byte.
     #[inline]
     pub fn into_bytes(mut self) -> Vec<u8> {
         match &mut self.0 {
