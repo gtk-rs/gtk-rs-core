@@ -14,7 +14,7 @@ use glib::translate::*;
 #[cfg(feature = "script")]
 use crate::{
     Content, RecordingSurface, ScriptMode, StreamWithError, Surface,
-    stream::{CallbackEnvironment, STREAM_CALLBACK_ENVIRONMENT},
+    stream::{CallbackEnvironment, RawStream, STREAM_CALLBACK_ENVIRONMENT},
 };
 use crate::{DeviceType, Error, ffi, utils::status_to_result};
 
@@ -88,7 +88,7 @@ impl Device {
     #[cfg(feature = "script")]
     #[cfg_attr(docsrs, doc(cfg(feature = "script")))]
     #[doc(alias = "cairo_script_create_for_stream")]
-    pub fn create_for_stream<W: io::Write + 'static>(stream: W) -> Result<Self, Error> {
+    pub fn for_stream<W: io::Write + 'static>(stream: W) -> Result<Self, Error> {
         let (env, callback) = CallbackEnvironment::new(stream);
         // Keep the local reference until after the device drops on either error path.
         let device = unsafe {
@@ -103,7 +103,33 @@ impl Device {
         Ok(device)
     }
 
-    /// Finishes the device and returns the stream passed to [`Self::create_for_stream`].
+    /// Allows writing to a borrowed stream. The lifetime of the borrow is not tracked.
+    ///
+    /// # Safety
+    ///
+    /// The value that `stream` points to must live at least until the underlying `cairo_device_t`
+    /// is destroyed (which may be later than this [`Device`] is dropped, because of
+    /// reference-counting), or until the output stream is removed from the device with
+    /// [`Self::finish_output_stream`].
+    ///
+    /// Since the former is hard to track for sure, the latter is strongly recommended.
+    /// The concrete type behind the `Box<dyn Any>` value returned by `finish_output_stream`
+    /// is private, so you won’t be able to downcast it.
+    /// But removing it anyway ensures that later writes do not go through a dangling pointer.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `stream` is null.
+    #[cfg(feature = "script")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "script")))]
+    #[doc(alias = "cairo_script_create_for_stream")]
+    pub unsafe fn for_raw_stream<W: io::Write + 'static>(stream: *mut W) -> Result<Self, Error> {
+        Self::for_stream(RawStream(
+            ptr::NonNull::new(stream).expect("NULL stream passed"),
+        ))
+    }
+
+    /// Finishes the device and returns the stream passed to [`Self::for_stream`].
     ///
     /// Use [`Box::downcast`] to recover the concrete writer. If a write failed,
     /// [`StreamWithError`] contains both the writer and the original I/O error.
@@ -464,13 +490,27 @@ mod tests {
 
     #[test]
     fn script_output_stream() {
-        let device = Device::create_for_stream(Cursor::new(Vec::new())).unwrap();
+        let device = Device::for_stream(Cursor::new(Vec::new())).unwrap();
         check_comment(&device, "cairo-rs script output");
     }
 
     #[test]
+    fn script_output_raw_stream() {
+        let mut buffer = Vec::<u8>::new();
+        let device = unsafe { Device::for_raw_stream(&mut buffer) }.unwrap();
+        device.write_comment("written through a raw stream");
+        device.finish_output_stream().unwrap();
+        drop(device);
+        assert!(
+            String::from_utf8(buffer)
+                .unwrap()
+                .contains("written through a raw stream")
+        );
+    }
+
+    #[test]
     fn script_output_stream_survives_clone() {
-        let device = Device::create_for_stream(Cursor::new(Vec::new())).unwrap();
+        let device = Device::for_stream(Cursor::new(Vec::new())).unwrap();
         let clone = device.clone();
         drop(device);
         check_comment(&clone, "written through the clone");
@@ -497,7 +537,7 @@ mod tests {
         }
 
         let fail = Rc::new(Cell::new(false));
-        let device = Device::create_for_stream(Writer(fail.clone())).unwrap();
+        let device = Device::for_stream(Writer(fail.clone())).unwrap();
         fail.set(true);
         device.write_comment("trigger write error");
         let err = device.finish_output_stream().unwrap_err();
@@ -510,7 +550,7 @@ mod tests {
     #[test]
     #[should_panic(expected = "output stream was already taken")]
     fn script_output_stream_taken_twice() {
-        let device = Device::create_for_stream(Vec::new()).unwrap();
+        let device = Device::for_stream(Vec::new()).unwrap();
         device.finish_output_stream().unwrap();
         device.finish_output_stream().unwrap();
     }
