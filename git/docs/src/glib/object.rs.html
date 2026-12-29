@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `glib/src/object.rs`."><title>object.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-84fdf7ee.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="glib" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (69d1f356e 2026-12-27)" data-channel="nightly" data-search-js="search-cb405593.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-b6a7e907.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../../static.files/src-script-813739b1.js"></script><script defer src="../../src-files.js"></script><script defer src="../../static.files/main-78d45f05.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]-->
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `glib/src/object.rs`."><title>object.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-84fdf7ee.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="glib" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (543beefeb 2026-12-28)" data-channel="nightly" data-search-js="search-cb405593.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-b6a7e907.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../../static.files/src-script-813739b1.js"></script><script defer src="../../src-files.js"></script><script defer src="../../static.files/main-78d45f05.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]-->
 <script type="text/javascript">
     document.addEventListener("DOMContentLoaded", checkDocsLatestStable);
 
@@ -2667,10 +2667,10 @@
 <a href=#2594 id=2594 data-nosnippet>2594</a>
 <a href=#2595 id=2595 data-nosnippet>2595</a>    <span class="kw">fn </span>stop_signal_emission_by_name(<span class="kw-2">&amp;</span><span class="self">self</span>, signal_name: <span class="kw-2">&amp;</span><a href="https://doc.rust-lang.org/nightly/std/primitive.str.html">str</a>) {
 <a href=#2596 id=2596 data-nosnippet>2596</a>        <span class="kw">unsafe </span>{
-<a href=#2597 id=2597 data-nosnippet>2597</a>            <a href="#2595">signal_name</a>.<a href="gstring.rs.html#2475">run_with_gstr</a>(|signal_name| {
+<a href=#2597 id=2597 data-nosnippet>2597</a>            <a href="#2595">signal_name</a>.<a href="gstring.rs.html#2483">run_with_gstr</a>(|signal_name| {
 <a href=#2598 id=2598 data-nosnippet>2598</a>                gobject_ffi::g_signal_stop_emission_by_name(
 <a href=#2599 id=2599 data-nosnippet>2599</a>                    <a class="self" href="#2595">self</a>.<a href="#48">as_object_ref</a>().<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>,
-<a href=#2600 id=2600 data-nosnippet>2600</a>                    <a href="#2597">signal_name</a>.<a href="gstring.rs.html#217-219">as_ptr</a>(),
+<a href=#2600 id=2600 data-nosnippet>2600</a>                    <a href="#2597">signal_name</a>.<a href="gstring.rs.html#225-227">as_ptr</a>(),
 <a href=#2601 id=2601 data-nosnippet>2601</a>                )
 <a href=#2602 id=2602 data-nosnippet>2602</a>            });
 <a href=#2603 id=2603 data-nosnippet>2603</a>        }
@@ -3207,10 +3207,10 @@
 <a href=#3134 id=3134 data-nosnippet>3134</a>    <span class="attr">#[inline]
 <a href=#3135 id=3135 data-nosnippet>3135</a>    </span><span class="kw">fn </span>notify(<span class="kw-2">&amp;</span><span class="self">self</span>, property_name: <span class="kw-2">&amp;</span><a href="https://doc.rust-lang.org/nightly/std/primitive.str.html">str</a>) {
 <a href=#3136 id=3136 data-nosnippet>3136</a>        <span class="kw">unsafe </span>{
-<a href=#3137 id=3137 data-nosnippet>3137</a>            <a href="#3135">property_name</a>.<a href="gstring.rs.html#2475">run_with_gstr</a>(|property_name| {
+<a href=#3137 id=3137 data-nosnippet>3137</a>            <a href="#3135">property_name</a>.<a href="gstring.rs.html#2483">run_with_gstr</a>(|property_name| {
 <a href=#3138 id=3138 data-nosnippet>3138</a>                gobject_ffi::g_object_notify(
 <a href=#3139 id=3139 data-nosnippet>3139</a>                    <a class="self" href="#3135">self</a>.<a href="#48">as_object_ref</a>().<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>,
-<a href=#3140 id=3140 data-nosnippet>3140</a>                    <a href="#3137">property_name</a>.<a href="gstring.rs.html#217-219">as_ptr</a>(),
+<a href=#3140 id=3140 data-nosnippet>3140</a>                    <a href="#3137">property_name</a>.<a href="gstring.rs.html#225-227">as_ptr</a>(),
 <a href=#3141 id=3141 data-nosnippet>3141</a>                )
 <a href=#3142 id=3142 data-nosnippet>3142</a>            });
 <a href=#3143 id=3143 data-nosnippet>3143</a>        }
@@ -3465,10 +3465,10 @@
 <a href=#3392 id=3392 data-nosnippet>3392</a>        <span class="kw">unsafe </span>{
 <a href=#3393 id=3393 data-nosnippet>3393</a>            <span class="kw">let </span>klass = <a class="self" href="#3391">self</a> <span class="kw">as </span><span class="kw-2">*const </span><span class="kw">_ as </span><span class="kw-2">*const </span>gobject_ffi::GObjectClass;
 <a href=#3394 id=3394 data-nosnippet>3394</a>
-<a href=#3395 id=3395 data-nosnippet>3395</a>            <a href="#3391">property_name</a>.<a href="gstring.rs.html#2475">run_with_gstr</a>(|property_name| {
+<a href=#3395 id=3395 data-nosnippet>3395</a>            <a href="#3391">property_name</a>.<a href="gstring.rs.html#2483">run_with_gstr</a>(|property_name| {
 <a href=#3396 id=3396 data-nosnippet>3396</a>                <a href="translate.rs.html#1627-1629">from_glib_none</a>(gobject_ffi::g_object_class_find_property(
 <a href=#3397 id=3397 data-nosnippet>3397</a>                    <a href="#3393">klass</a> <span class="kw">as </span><span class="kw-2">*mut </span><span class="kw">_</span>,
-<a href=#3398 id=3398 data-nosnippet>3398</a>                    <a href="#3395">property_name</a>.<a href="gstring.rs.html#217-219">as_ptr</a>(),
+<a href=#3398 id=3398 data-nosnippet>3398</a>                    <a href="#3395">property_name</a>.<a href="gstring.rs.html#225-227">as_ptr</a>(),
 <a href=#3399 id=3399 data-nosnippet>3399</a>                ))
 <a href=#3400 id=3400 data-nosnippet>3400</a>            })
 <a href=#3401 id=3401 data-nosnippet>3401</a>        }
