@@ -169,6 +169,29 @@ use utils::{NestedMetaItem, parse_nested_meta_items_from_stream};
 /// closure(3);
 /// ```
 ///
+/// ### Conditional captures
+///
+/// Place one or more `#[cfg(...)]` attributes before a capture attribute. The capture
+/// expression is only evaluated when all its predicates are true in the calling crate.
+/// Use the same predicates on any references to the capture in the closure or async block.
+///
+/// ```
+/// use glib_macros::clone;
+///
+/// #[cfg(unix)]
+/// let message = String::from("Running on Unix");
+/// let print_message = clone!(
+///     #[cfg(unix)]
+///     #[strong]
+///     message,
+///     move || {
+///         #[cfg(unix)]
+///         println!("{message}");
+///     },
+/// );
+/// print_message();
+/// ```
+///
 /// ### Providing a return value if upgrading a weak reference fails
 ///
 /// By default, `()` is returned if upgrading a weak reference fails. This behaviour can be
@@ -412,6 +435,8 @@ pub fn clone(item: TokenStream) -> TokenStream {
 ///         println!("property notify: {}", pspec.name());
 ///     }));
 /// ```
+///
+/// Both `closure!` and `closure_local!` support `#[cfg(...)]` before any capture attribute, including `#[watch]`.
 ///
 /// ### Object Watching
 ///
