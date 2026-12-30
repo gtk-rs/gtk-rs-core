@@ -122,12 +122,30 @@ impl UpgradeBehaviour {
 
         Ok(Some(upgrade_behaviour))
     }
+
+    pub(crate) fn failure_closure_tokens(
+        &self,
+        ident: &Ident,
+        cfg: &TokenStream,
+    ) -> Option<TokenStream> {
+        let closure = match self {
+            Self::Default => quote! { ::std::default::Default::default },
+            Self::Expression(expr) => quote! { move || { #expr } },
+            Self::Closure(closure) => quote! { #closure },
+            _ => return None,
+        };
+        Some(quote! {
+            #cfg
+            let #ident = #closure;
+        })
+    }
 }
 
 pub(crate) struct Capture {
     pub(crate) name: Expr,
     pub(crate) alias: Option<Ident>,
     pub(crate) kind: CaptureKind,
+    cfg_attrs: Vec<Attribute>,
 }
 
 impl Capture {
@@ -135,15 +153,38 @@ impl Capture {
         attrs: &[Attribute],
         input: ParseStream,
     ) -> syn::Result<Option<Self>> {
-        // Caller checked for empty
-        let attr = &attrs[0];
+        let cfg_count = attrs
+            .iter()
+            .take_while(|attr| attr.path().is_ident("cfg"))
+            .count();
+        let (cfg_attrs, attrs) = attrs.split_at(cfg_count);
 
-        let Some(attr_name) = attr.path().get_ident() else {
+        if let Some(attr) = attrs.first()
+            && attr.path().is_ident("cfg_attr")
+        {
+            return Err(syn::Error::new_spanned(
+                attr,
+                "`cfg_attr` is not supported on captures",
+            ));
+        }
+
+        let capture_attr = attrs.first().and_then(|attr| {
+            let kind = CaptureKind::try_from(attr.path().get_ident()?).ok()?;
+            Some((attr, kind))
+        });
+        let Some((attr, kind)) = capture_attr else {
+            if let Some(cfg) = cfg_attrs.first() {
+                return Err(syn::Error::new_spanned(
+                    cfg,
+                    "`cfg` attributes must precede a variable capture attribute",
+                ));
+            }
             return Ok(None);
         };
-        let Ok(kind) = CaptureKind::try_from(attr_name) else {
-            return Ok(None);
-        };
+
+        for cfg in cfg_attrs {
+            cfg.meta.require_list()?;
+        }
 
         if attrs.len() > 1 {
             return Err(syn::Error::new_spanned(
@@ -201,7 +242,29 @@ impl Capture {
 
         input.parse::<Token![,]>()?;
 
-        Ok(Some(Capture { name, alias, kind }))
+        Ok(Some(Capture {
+            name,
+            alias,
+            kind,
+            cfg_attrs: cfg_attrs.to_vec(),
+        }))
+    }
+
+    // Enable the fallback whenever at least one weak capture is enabled.
+    pub(crate) fn weak_upgrade_cfg(captures: &[Self]) -> TokenStream {
+        let mut weak_predicates = Vec::new();
+        for capture in captures.iter().filter(|c| c.kind == CaptureKind::Weak) {
+            if capture.cfg_attrs.is_empty() {
+                return TokenStream::new();
+            }
+            let predicates = capture.cfg_attrs.iter().map(|attr| {
+                let predicate = &attr.meta.require_list().unwrap().tokens;
+                // The original predicate can include a trailing comma.
+                quote! { all(#predicate) }
+            });
+            weak_predicates.push(quote! { all(#(#predicates),*) });
+        }
+        quote! { #[cfg(any(#(#weak_predicates),*))] }
     }
 
     pub(crate) fn alias(&self) -> TokenStream {
@@ -215,17 +278,22 @@ impl Capture {
     pub(crate) fn outer_before_tokens(&self, crate_ident: &TokenStream) -> TokenStream {
         let alias = self.alias();
         let name = &self.name;
+        let cfg_attrs = &self.cfg_attrs;
         match self.kind {
             CaptureKind::Watch => quote! {
+                #(#cfg_attrs)*
                 let #alias = #crate_ident::object::Watchable::watched_object(&#name);
             },
             CaptureKind::Weak | CaptureKind::WeakAllowNone => quote! {
+                #(#cfg_attrs)*
                 let #alias = #crate_ident::clone::Downgrade::downgrade(&#name);
             },
             CaptureKind::Strong => quote! {
+                #(#cfg_attrs)*
                 let #alias = #name.clone();
             },
             CaptureKind::ToOwned => quote! {
+                #(#cfg_attrs)*
                 let #alias = ::std::borrow::ToOwned::to_owned(&*#name);
             },
         }
@@ -237,8 +305,10 @@ impl Capture {
         closure_ident: &Ident,
     ) -> TokenStream {
         let name = &self.name;
+        let cfg_attrs = &self.cfg_attrs;
         match self.kind {
             CaptureKind::Watch => quote! {
+                #(#cfg_attrs)*
                 #crate_ident::object::Watchable::watch_closure(&#name, &#closure_ident);
             },
             _ => Default::default(),
@@ -253,10 +323,13 @@ impl Capture {
         unit_return: Option<TokenStream>,
     ) -> TokenStream {
         let alias = self.alias();
+        let cfg_attrs = &self.cfg_attrs;
         match self.kind {
             CaptureKind::Watch => {
                 quote! {
+                    #(#cfg_attrs)*
                     let #alias = unsafe { #alias.borrow() };
+                    #(#cfg_attrs)*
                     let #alias = ::core::convert::AsRef::as_ref(&#alias);
                 }
             }
@@ -266,6 +339,7 @@ impl Capture {
                         "Failed to upgrade `{alias}`. If you don't want to panic, use `#[upgrade_or]`, `#[upgrade_or_else]` or `#[upgrade_or_default]`",
                     );
                     quote! {
+                        #(#cfg_attrs)*
                         let Some(#alias) = #crate_ident::clone::Upgrade::upgrade(&#alias) else {
                             panic!(#err_msg);
                         };
@@ -276,6 +350,7 @@ impl Capture {
                 | UpgradeBehaviour::Closure(_) => {
                     let err_msg = format!("Failed to upgrade `{alias}`");
                     quote! {
+                        #(#cfg_attrs)*
                         let Some(#alias) = #crate_ident::clone::Upgrade::upgrade(&#alias) else {
                             #crate_ident::g_debug!(
                                 #crate_ident::CLONE_MACRO_LOG_DOMAIN,
@@ -291,6 +366,7 @@ impl Capture {
                         quote! { return; }
                     });
                     quote! {
+                        #(#cfg_attrs)*
                         let Some(#alias) = #crate_ident::clone::Upgrade::upgrade(&#alias) else {
                             #crate_ident::g_debug!(
                                 #crate_ident::CLONE_MACRO_LOG_DOMAIN,
@@ -302,6 +378,7 @@ impl Capture {
                 }
             },
             CaptureKind::WeakAllowNone => quote! {
+                #(#cfg_attrs)*
                 let #alias = #crate_ident::clone::Upgrade::upgrade(&#alias);
             },
             _ => Default::default(),
@@ -375,10 +452,8 @@ impl Parse for Clone {
         let mut upgrade_behaviour: Option<(UpgradeBehaviour, Span)> = None;
 
         loop {
-            // There must either be one or no attributes here. Multiple attributes are not
-            // supported.
-            //
-            // If this is a capture attribute, it must be followed by an identifier.
+            // A capture attribute can be preceded by cfg attributes and must be followed by
+            // an identifier or, with rename_to, an expression.
             // If this is an upgrade failure attribute, it might be followed by a closure. After the
             // upgrade failure attribute there must not be any further attributes.
             //
@@ -393,7 +468,7 @@ impl Parse for Clone {
                 Some(capture) => {
                     if capture.kind == CaptureKind::Watch {
                         return Err(syn::Error::new_spanned(
-                            &attrs[0],
+                            attrs.last().unwrap(),
                             "watch variable captures are not supported",
                         ));
                     }
@@ -417,13 +492,13 @@ impl Parse for Clone {
                             return Err(syn::Error::new_spanned(
                                 &attrs[0],
                                 format!(
-                                    "unsupported attribute `{ident}`: only `strong`, `weak`, `weak_allow_none`, `to_owned`, `upgrade_or`, `upgrade_or_else`, `upgrade_or_default` and `upgrade_or_panic` are supported",
+                                    "unsupported attribute `{ident}`: only `cfg`, `strong`, `weak`, `weak_allow_none`, `to_owned`, `upgrade_or`, `upgrade_or_else`, `upgrade_or_default` and `upgrade_or_panic` are supported",
                                 ),
                             ));
                         } else {
                             return Err(syn::Error::new_spanned(
                                 &attrs[0],
-                                "unsupported attribute: only `strong`, `weak`, `weak_allow_none`, `to_owned`, `upgrade_or_else`, `upgrade_or_default` and `upgrade_or_panic` are supported",
+                                "unsupported attribute: only `cfg`, `strong`, `weak`, `weak_allow_none`, `to_owned`, `upgrade_or_else`, `upgrade_or_default` and `upgrade_or_panic` are supported",
                             ));
                         }
                     }
@@ -478,20 +553,10 @@ impl ToTokens for Clone {
             )
         });
 
-        let upgrade_failure_closure = match self.upgrade_behaviour {
-            UpgradeBehaviour::Default => Some(quote! {
-                let #upgrade_failure_closure_ident = ::std::default::Default::default;
-            }),
-            UpgradeBehaviour::Expression(ref expr) => Some(quote! {
-                let #upgrade_failure_closure_ident = move || {
-                    #expr
-                };
-            }),
-            UpgradeBehaviour::Closure(ref closure) => Some(quote! {
-                let #upgrade_failure_closure_ident = #closure;
-            }),
-            _ => None,
-        };
+        let upgrade_failure_closure = self.upgrade_behaviour.failure_closure_tokens(
+            &upgrade_failure_closure_ident,
+            &Capture::weak_upgrade_cfg(&self.captures),
+        );
 
         let body = match self.body {
             ClosureOrAsync::Closure(ref c) => {
