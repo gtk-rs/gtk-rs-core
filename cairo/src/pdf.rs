@@ -158,6 +158,8 @@ impl PdfSurface {
 
 #[cfg(test)]
 mod test {
+    use std::io::{Read, Seek};
+
     use tempfile::tempfile;
 
     use super::*;
@@ -188,6 +190,36 @@ mod test {
         *surface.finish_output_stream().unwrap().downcast().unwrap()
     }
 
+    fn assert_pdf(bytes: &[u8]) {
+        assert!(bytes.starts_with(b"%PDF-"), "missing PDF header");
+        let body = bytes.strip_suffix(b"%%EOF\n").expect("missing PDF trailer");
+
+        // Check the offset in this document. Separately generated PDFs can
+        // differ in length even when they contain the same drawing.
+        let mut lines = body.trim_ascii_end().rsplitn(3, |&b| b == b'\n');
+        let offset: usize = str::from_utf8(lines.next().unwrap())
+            .unwrap()
+            .parse()
+            .unwrap();
+        assert_eq!(lines.next().unwrap(), b"startxref");
+        let (prefix, xref) = body.split_at(offset);
+        assert!(prefix.ends_with(b"\n"), "startxref points inside a line");
+        // Cairo writes either a traditional table or a PDF 1.5 xref stream.
+        let digits = xref.iter().take_while(|b| b.is_ascii_digit()).count();
+        assert!(
+            xref.starts_with(b"xref\n")
+                || (digits > 0 && xref[digits..].starts_with(b" 0 obj\n<< /Type /XRef")),
+            "invalid cross-reference offset {offset}"
+        );
+    }
+
+    fn assert_pdf_file(file: &mut std::fs::File) {
+        file.rewind().unwrap();
+        let mut bytes = Vec::new();
+        file.read_to_end(&mut bytes).unwrap();
+        assert_pdf(&bytes);
+    }
+
     #[test]
     fn versions() {
         assert!(PdfSurface::versions().any(|v| v == PdfVersion::_1_4));
@@ -214,11 +246,9 @@ mod test {
 
         draw(&surface);
         let stream = surface.finish_output_stream().unwrap();
-        let file = stream.downcast::<std::fs::File>().unwrap();
+        let mut file = stream.downcast::<std::fs::File>().unwrap();
 
-        let buffer = draw_in_buffer();
-        let file_size = file.metadata().unwrap().len();
-        assert_eq!(file_size, buffer.len() as u64);
+        assert_pdf_file(&mut file);
     }
 
     #[test]
@@ -228,24 +258,24 @@ mod test {
 
         draw(&surface);
         surface.finish_output_stream().unwrap();
-        drop(file);
+        assert_pdf_file(&mut file);
     }
 
     #[test]
     fn buffer() {
         let buffer = draw_in_buffer();
 
-        let header = b"%PDF-1.5";
-        assert_eq!(&buffer[..header.len()], header);
+        assert_pdf(&buffer);
+        assert!(buffer.starts_with(b"%PDF-1.5"));
     }
 
     #[test]
     fn custom_writer() {
-        struct CustomWriter(usize);
+        struct CustomWriter(Vec<u8>);
 
         impl io::Write for CustomWriter {
             fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
-                self.0 += buf.len();
+                self.0.extend_from_slice(buf);
                 Ok(buf.len())
             }
 
@@ -254,7 +284,7 @@ mod test {
             }
         }
 
-        let custom_writer = CustomWriter(0);
+        let custom_writer = CustomWriter(Vec::new());
 
         let surface = PdfSurface::for_stream(20., 20., custom_writer).unwrap();
         surface.set_size(100., 100.).unwrap();
@@ -263,9 +293,7 @@ mod test {
         let stream = surface.finish_output_stream().unwrap();
         let custom_writer = stream.downcast::<CustomWriter>().unwrap();
 
-        let buffer = draw_in_buffer();
-
-        assert_eq!(custom_writer.0, buffer.len());
+        assert_pdf(&custom_writer.0);
     }
 
     fn with_panicky_stream() -> PdfSurface {

@@ -11,6 +11,10 @@ use glib::translate::*;
 
 use crate::{BorrowError, Error, Format, Surface, SurfaceType, ffi, utils::status_to_result};
 
+// Values from cairo_format_t in Cairo 1.18's cairo.h, not yet named in cairo-sys-rs.
+const FORMAT_RGB96F: i32 = 6;
+const FORMAT_RGBA128F: i32 = 7;
+
 declare_surface!(ImageSurface, SurfaceType::Image);
 
 impl ImageSurface {
@@ -129,26 +133,71 @@ impl ImageSurface {
         }
     }
 
+    // rustdoc-stripper-ignore-next
+    /// Calls `f` with a copy of the surface's pixel data using its stride.
+    ///
+    /// Padding bytes at the end of each row are zeroed.
+    ///
+    /// The closure can reach the surface, or another handle to it, and finish
+    /// or draw on it, so it does not get the pixel buffer itself. Use
+    /// [`data()`](Self::data) or [`take_data()`](Self::take_data) for access
+    /// without a copy.
     pub fn with_data<F: FnOnce(&[u8])>(&self, f: F) -> Result<(), BorrowError> {
-        self.flush();
-        unsafe {
-            let status = ffi::cairo_surface_status(self.to_raw_none());
-            if let Some(err) = status_to_result(status).err() {
-                return Err(BorrowError::from(err));
-            }
-            let ptr = ffi::cairo_image_surface_get_data(self.to_raw_none());
-            if ptr.is_null() || is_finished(self) {
-                return Err(BorrowError::from(Error::SurfaceFinished));
-            }
-            let len = self.height() as usize * self.stride() as usize;
-            let data = if len == 0 {
-                &[]
-            } else {
-                slice::from_raw_parts(ptr, len)
-            };
-            f(data);
-        }
+        let data = self.pixel_snapshot()?;
+        f(&data);
         Ok(())
+    }
+
+    fn pixel_snapshot(&self) -> Result<Vec<u8>, BorrowError> {
+        self.flush();
+        self.status()?;
+        if is_finished(self) {
+            return Err(Error::SurfaceFinished.into());
+        }
+
+        let height = usize::try_from(self.height()).map_err(|_| Error::InvalidSize)?;
+        let stride = usize::try_from(self.stride()).map_err(|_| Error::InvalidStride)?;
+        let width = usize::try_from(self.width()).map_err(|_| Error::InvalidSize)?;
+        let row_len = match self.format() {
+            Format::ARgb32 | Format::Rgb24 | Format::Rgb30 => width.checked_mul(4),
+            Format::Rgb16_565 => width.checked_mul(2),
+            Format::A8 => Some(width),
+            Format::A1 => Some(width.div_ceil(8)),
+            Format::__Unknown(FORMAT_RGB96F) => width.checked_mul(12),
+            Format::__Unknown(FORMAT_RGBA128F) => width.checked_mul(16),
+            _ => return Err(Error::InvalidFormat.into()),
+        }
+        .ok_or(Error::InvalidSize)?;
+        if row_len > stride {
+            return Err(Error::InvalidStride.into());
+        }
+        let len = height.checked_mul(stride).ok_or(Error::InvalidSize)?;
+        if len > isize::MAX as usize {
+            return Err(Error::InvalidSize.into());
+        }
+        if height == 0 || row_len == 0 {
+            return Ok(vec![0; len]);
+        }
+
+        // SAFETY: The surface is a live, flushed image. No user code runs
+        // until we have finished copying its pixels.
+        let ptr = unsafe { ffi::cairo_image_surface_get_data(self.to_raw_none()) };
+        if ptr.is_null() {
+            return Err(Error::SurfaceFinished.into());
+        }
+        if row_len == stride {
+            // SAFETY: The rows are contiguous and contain no padding bytes.
+            return Ok(unsafe { slice::from_raw_parts(ptr, len) }.to_vec());
+        }
+
+        let mut data = vec![0; len];
+        for (y, row) in data.chunks_exact_mut(stride).enumerate() {
+            // SAFETY: A mapped image can start partway through a parent row.
+            // Only the pixel bytes are readable on every row, including the last.
+            let pixels = unsafe { slice::from_raw_parts(ptr.add(y * stride), row_len) };
+            row[..row_len].copy_from_slice(pixels);
+        }
+        Ok(data)
     }
 
     #[doc(alias = "cairo_image_surface_get_format")]
