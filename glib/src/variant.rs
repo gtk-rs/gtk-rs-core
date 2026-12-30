@@ -2095,6 +2095,14 @@ impl<'a> TryFrom<&'a str> for ObjectPath {
     }
 }
 
+impl str::FromStr for ObjectPath {
+    type Err = crate::BoolError;
+
+    fn from_str(v: &str) -> Result<Self, Self::Err> {
+        ObjectPath::try_from(String::from(v))
+    }
+}
+
 impl From<ObjectPath> for String {
     fn from(v: ObjectPath) -> Self {
         v.0
@@ -2172,6 +2180,14 @@ impl<'a> TryFrom<&'a str> for Signature {
     type Error = crate::BoolError;
 
     fn try_from(v: &'a str) -> Result<Self, Self::Error> {
+        Signature::try_from(String::from(v))
+    }
+}
+
+impl str::FromStr for Signature {
+    type Err = crate::BoolError;
+
+    fn from_str(v: &str) -> Result<Self, Self::Err> {
         Signature::try_from(String::from(v))
     }
 }

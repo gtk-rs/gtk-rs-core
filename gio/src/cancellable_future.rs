@@ -242,7 +242,7 @@ mod tests {
 
         let cancellable = Cancellable::new();
 
-        let mut cancellable_future = Box::pin(CancellableFuture::new(
+        let mut cancellable_future = std::pin::pin!(CancellableFuture::new(
             std::future::poll_fn({
                 let mut pending = true;
 
