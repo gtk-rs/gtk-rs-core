@@ -1,0 +1,29 @@
+error: variable capture attributes must be followed by an identifier
+ --> tests/clone_compiletest/25-clone-cfg-placement.rs:4:22
+  |
+4 |     clone!(#[strong] #[cfg(all())] value, move || {});
+  |                      ^^^^^^^^^^^^^
+
+error: `cfg` attributes must precede a variable capture attribute
+ --> tests/clone_compiletest/25-clone-cfg-placement.rs:5:12
+  |
+5 |     clone!(#[cfg(all())] #[upgrade_or_default] move || {});
+  |            ^^^^^^^^^^^^^
+
+error: `cfg` attributes must precede a variable capture attribute
+ --> tests/clone_compiletest/25-clone-cfg-placement.rs:6:12
+  |
+6 |     clone!(#[cfg(all())] move || {});
+  |            ^^^^^^^^^^^^^
+
+error: `cfg` attributes must precede a variable capture attribute
+ --> tests/clone_compiletest/25-clone-cfg-placement.rs:7:12
+  |
+7 |     clone!(#[cfg(all())]);
+  |            ^^^^^^^^^^^^^
+
+error: `cfg_attr` is not supported on captures
+ --> tests/clone_compiletest/25-clone-cfg-placement.rs:8:12
+  |
+8 |     clone!(#[cfg_attr(all(), cfg(any()))] #[strong] value, move || {});
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

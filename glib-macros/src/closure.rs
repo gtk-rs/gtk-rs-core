@@ -31,10 +31,8 @@ impl Parse for Closure {
         let mut upgrade_behaviour: Option<(UpgradeBehaviour, Span)> = None;
 
         loop {
-            // There must either be one or no attributes here. Multiple attributes are not
-            // supported.
-            //
-            // If this is a capture attribute, it must be followed by an identifier.
+            // A capture attribute can be preceded by cfg attributes and must be followed by
+            // an identifier or, with rename_to, an expression.
             // If this is an upgrade failure attribute, it might be followed by a closure. After the
             // upgrade failure attribute there must not be any further attributes.
             //
@@ -51,7 +49,7 @@ impl Parse for Closure {
                         && captures.iter().any(|c| c.kind == CaptureKind::Watch)
                     {
                         return Err(syn::Error::new_spanned(
-                            &attrs[0],
+                            attrs.last().unwrap(),
                             "only one `watch` capture is allowed per closure",
                         ));
                     }
@@ -75,13 +73,13 @@ impl Parse for Closure {
                             return Err(syn::Error::new_spanned(
                                 &attrs[0],
                                 format!(
-                                    "unsupported attribute `{ident}`: only `watch`, `strong`, `weak`, `weak_allow_none`, `to_owned`, `upgrade_or`, `upgrade_or_else`, `upgrade_or_default` and `upgrade_or_panic` are supported",
+                                    "unsupported attribute `{ident}`: only `cfg`, `watch`, `strong`, `weak`, `weak_allow_none`, `to_owned`, `upgrade_or`, `upgrade_or_else`, `upgrade_or_default` and `upgrade_or_panic` are supported",
                                 ),
                             ));
                         } else {
                             return Err(syn::Error::new_spanned(
                                 &attrs[0],
-                                "unsupported attribute: only `strong`, `weak`, `weak_allow_none`, `to_owned`, `upgrade_or_else`, `upgrade_or_default` and `upgrade_or_panic` are supported",
+                                "unsupported attribute: only `cfg`, `strong`, `weak`, `weak_allow_none`, `to_owned`, `upgrade_or_else`, `upgrade_or_default` and `upgrade_or_panic` are supported",
                             ));
                         }
                     }
@@ -181,36 +179,25 @@ impl ToTokens for Closure {
         let closure = &self.closure;
         let constructor = Ident::new(self.constructor, Span::call_site());
 
-        let upgrade_failure_closure = match self.upgrade_behaviour {
-            UpgradeBehaviour::Default => Some(quote! {
-                let #upgrade_failure_closure_ident = ::std::default::Default::default;
+        let upgrade_cfg = Capture::weak_upgrade_cfg(&self.captures);
+        let upgrade_failure_closure = self
+            .upgrade_behaviour
+            .failure_closure_tokens(&upgrade_failure_closure_ident, &upgrade_cfg);
+        let upgrade_failure_closure_wrapped = upgrade_failure_closure.is_some().then(|| {
+            quote! {
+                #upgrade_cfg
                 let #upgrade_failure_closure_wrapped_ident = ||
                     #crate_ident::closure::IntoClosureReturnValue::into_closure_return_value(
                         (#upgrade_failure_closure_ident)()
                     );
-            }),
-            UpgradeBehaviour::Expression(ref expr) => Some(quote! {
-                let #upgrade_failure_closure_ident = move || {
-                    #expr
-                };
-                let #upgrade_failure_closure_wrapped_ident = ||
-                    #crate_ident::closure::IntoClosureReturnValue::into_closure_return_value(
-                        (#upgrade_failure_closure_ident)()
-                    );
-            }),
-            UpgradeBehaviour::Closure(ref closure_2) => Some(quote! {
-                    let #upgrade_failure_closure_ident = #closure_2;
-                    let #upgrade_failure_closure_wrapped_ident = ||
-                        #crate_ident::closure::IntoClosureReturnValue::into_closure_return_value(
-                            (#upgrade_failure_closure_ident)()
-                        );
-            }),
-            _ => None,
-        };
+            }
+        });
 
         let assert_return_type = upgrade_failure_closure.is_some().then(|| {
             quote! {
+                #upgrade_cfg
                 fn ____same<T>(_a: &T, _b: impl Fn() -> T) {}
+                #upgrade_cfg
                 ____same(&____res, #upgrade_failure_closure_ident);
             }
         });
@@ -228,6 +215,7 @@ impl ToTokens for Closure {
                             #values_ident.len(),
                         );
                         #upgrade_failure_closure
+                        #upgrade_failure_closure_wrapped
                         #(#inner_before)*
                         #(#arg_values)*
                         #crate_ident::closure::IntoClosureReturnValue::into_closure_return_value({
