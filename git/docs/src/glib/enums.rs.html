@@ -76,7 +76,7 @@
 <a href=#3 id=3 data-nosnippet>3</a></span><span class="kw">use </span>std::{<a href="https://doc.rust-lang.org/nightly/core/cmp/index.html">cmp</a>, <a href="https://doc.rust-lang.org/nightly/core/ffi/c_str/struct.CStr.html">ffi::CStr</a>, <a href="https://doc.rust-lang.org/nightly/alloc/fmt/index.html">fmt</a>, <a href="https://doc.rust-lang.org/nightly/core/ops/deref/trait.Deref.html">ops::Deref</a>, <a href="https://doc.rust-lang.org/nightly/core/ptr/index.html">ptr</a>};
 <a href=#4 id=4 data-nosnippet>4</a>
 <a href=#5 id=5 data-nosnippet>5</a><span class="kw">use crate</span>::{
-<a href=#6 id=6 data-nosnippet>6</a>    <a href="param_spec.rs.html#1153-1162">ParamSpecEnum</a>, <a href="param_spec.rs.html#1303-1312">ParamSpecFlags</a>, <a href="types.rs.html#22">Type</a>, <a href="gobject/type_info.rs.html#17">TypeInfo</a>, <a href="value.rs.html#490-533">Value</a>, ffi, <a href="../../gobject_sys/index.html">gobject_ffi</a>, <a href="lib.rs.html#170">prelude</a>::<span class="kw-2">*</span>,
+<a href=#6 id=6 data-nosnippet>6</a>    <a href="param_spec.rs.html#1153-1162">ParamSpecEnum</a>, <a href="param_spec.rs.html#1303-1312">ParamSpecFlags</a>, <a href="types.rs.html#22">Type</a>, <a href="gobject/type_info.rs.html#17">TypeInfo</a>, <a href="value.rs.html#490-533">Value</a>, ffi, gobject_ffi, <a href="lib.rs.html#170">prelude</a>::<span class="kw-2">*</span>,
 <a href=#7 id=7 data-nosnippet>7</a>    <a href="lib.rs.html#175">translate</a>::<span class="kw-2">*</span>,
 <a href=#8 id=8 data-nosnippet>8</a>};
 <a href=#9 id=9 data-nosnippet>9</a>
@@ -131,7 +131,7 @@
 <a href=#58 id=58 data-nosnippet>58</a>/// using them.
 <a href=#59 id=59 data-nosnippet>59</a></span><span class="attr">#[doc(alias = <span class="string">"GEnumClass"</span>)]
 <a href=#60 id=60 data-nosnippet>60</a>#[repr(transparent)]
-<a href=#61 id=61 data-nosnippet>61</a></span><span class="kw">pub struct </span><a href="../../glib/enums/struct.EnumClass.html">EnumClass</a>(ptr::<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html">NonNull</a>&lt;gobject_ffi::<a href="../../gobject_sys/struct.GEnumClass.html">GEnumClass</a>&gt;);
+<a href=#61 id=61 data-nosnippet>61</a></span><span class="kw">pub struct </span><a href="../../glib/enums/struct.EnumClass.html">EnumClass</a>(ptr::<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html">NonNull</a>&lt;gobject_ffi::GEnumClass&gt;);
 <a href=#62 id=62 data-nosnippet>62</a>
 <a href=#63 id=63 data-nosnippet>63</a><span class="kw">unsafe impl </span><a href="https://doc.rust-lang.org/nightly/core/marker/trait.Send.html">Send</a> <span class="kw">for </span><a href="#61">EnumClass</a> {}
 <a href=#64 id=64 data-nosnippet>64</a><span class="kw">unsafe impl </span><a href="https://doc.rust-lang.org/nightly/core/marker/trait.Sync.html">Sync</a> <span class="kw">for </span><a href="#61">EnumClass</a> {}
@@ -159,16 +159,16 @@
 <a href=#86 id=86 data-nosnippet>86</a>    /// Returns `None` if `type_` is not representing an enum.
 <a href=#87 id=87 data-nosnippet>87</a>    </span><span class="kw">pub fn </span>with_type(type_: <a href="types.rs.html#22">Type</a>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;<span class="self">Self</span>&gt; {
 <a href=#88 id=88 data-nosnippet>88</a>        <span class="kw">unsafe </span>{
-<a href=#89 id=89 data-nosnippet>89</a>            <span class="kw">let </span>is_enum: <a href="https://doc.rust-lang.org/nightly/std/primitive.bool.html">bool</a> = <a href="translate.rs.html#1417-1419">from_glib</a>(gobject_ffi::<a href="../../gobject_sys/fn.g_type_is_a.html">g_type_is_a</a>(
+<a href=#89 id=89 data-nosnippet>89</a>            <span class="kw">let </span>is_enum: <a href="https://doc.rust-lang.org/nightly/std/primitive.bool.html">bool</a> = <a href="translate.rs.html#1417-1419">from_glib</a>(gobject_ffi::g_type_is_a(
 <a href=#90 id=90 data-nosnippet>90</a>                <a href="#87">type_</a>.<a href="translate.rs.html#334">into_glib</a>(),
-<a href=#91 id=91 data-nosnippet>91</a>                gobject_ffi::<a href="../../gobject_sys/constant.G_TYPE_ENUM.html">G_TYPE_ENUM</a>,
+<a href=#91 id=91 data-nosnippet>91</a>                gobject_ffi::G_TYPE_ENUM,
 <a href=#92 id=92 data-nosnippet>92</a>            ));
 <a href=#93 id=93 data-nosnippet>93</a>            <span class="kw">if </span>!<a href="#89">is_enum</a> {
 <a href=#94 id=94 data-nosnippet>94</a>                <span class="kw">return </span><a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#variant.None">None</a>;
 <a href=#95 id=95 data-nosnippet>95</a>            }
 <a href=#96 id=96 data-nosnippet>96</a>
 <a href=#97 id=97 data-nosnippet>97</a>            <a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#variant.Some">Some</a>(<a href="#61">EnumClass</a>(
-<a href=#98 id=98 data-nosnippet>98</a>                ptr::<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html">NonNull</a>::<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.new">new</a>(gobject_ffi::<a href="../../gobject_sys/fn.g_type_class_ref.html">g_type_class_ref</a>(<a href="#87">type_</a>.<a href="translate.rs.html#334">into_glib</a>()) <span class="kw">as </span><span class="kw-2">*mut </span><span class="kw">_</span>)
+<a href=#98 id=98 data-nosnippet>98</a>                ptr::<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html">NonNull</a>::<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.new">new</a>(gobject_ffi::g_type_class_ref(<a href="#87">type_</a>.<a href="translate.rs.html#334">into_glib</a>()) <span class="kw">as </span><span class="kw-2">*mut </span><span class="kw">_</span>)
 <a href=#99 id=99 data-nosnippet>99</a>                    .<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.unwrap">unwrap</a>(),
 <a href=#100 id=100 data-nosnippet>100</a>            ))
 <a href=#101 id=101 data-nosnippet>101</a>        }
@@ -189,7 +189,7 @@
 <a href=#116 id=116 data-nosnippet>116</a>    #[doc(alias = <span class="string">"get_value"</span>)]
 <a href=#117 id=117 data-nosnippet>117</a>    </span><span class="kw">pub fn </span>value(<span class="kw-2">&amp;</span><span class="self">self</span>, value: <a href="https://doc.rust-lang.org/nightly/std/primitive.i32.html">i32</a>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;<span class="kw-2">&amp;</span><a href="#257">EnumValue</a>&gt; {
 <a href=#118 id=118 data-nosnippet>118</a>        <span class="kw">unsafe </span>{
-<a href=#119 id=119 data-nosnippet>119</a>            <span class="kw">let </span>v = gobject_ffi::<a href="../../gobject_sys/fn.g_enum_get_value.html">g_enum_get_value</a>(<a class="self" href="#117">self</a>.<span class="number">0</span>.<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.as_ptr">as_ptr</a>(), <a href="#117">value</a>);
+<a href=#119 id=119 data-nosnippet>119</a>            <span class="kw">let </span>v = gobject_ffi::g_enum_get_value(<a class="self" href="#117">self</a>.<span class="number">0</span>.<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.as_ptr">as_ptr</a>(), <a href="#117">value</a>);
 <a href=#120 id=120 data-nosnippet>120</a>            <span class="kw">if </span><a href="#119">v</a>.<a href="https://doc.rust-lang.org/nightly/core/primitive.pointer.html#method.is_null">is_null</a>() {
 <a href=#121 id=121 data-nosnippet>121</a>                <a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#variant.None">None</a>
 <a href=#122 id=122 data-nosnippet>122</a>            } <span class="kw">else </span>{
@@ -207,7 +207,7 @@
 <a href=#134 id=134 data-nosnippet>134</a>    #[doc(alias = <span class="string">"get_value_by_name"</span>)]
 <a href=#135 id=135 data-nosnippet>135</a>    </span><span class="kw">pub fn </span>value_by_name(<span class="kw-2">&amp;</span><span class="self">self</span>, name: <span class="kw-2">&amp;</span><a href="https://doc.rust-lang.org/nightly/std/primitive.str.html">str</a>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;<span class="kw-2">&amp;</span><a href="#257">EnumValue</a>&gt; {
 <a href=#136 id=136 data-nosnippet>136</a>        <span class="kw">unsafe </span>{
-<a href=#137 id=137 data-nosnippet>137</a>            <span class="kw">let </span>v = gobject_ffi::<a href="../../gobject_sys/fn.g_enum_get_value_by_name.html">g_enum_get_value_by_name</a>(<a class="self" href="#135">self</a>.<span class="number">0</span>.<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.as_ptr">as_ptr</a>(), <a href="#135">name</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
+<a href=#137 id=137 data-nosnippet>137</a>            <span class="kw">let </span>v = gobject_ffi::g_enum_get_value_by_name(<a class="self" href="#135">self</a>.<span class="number">0</span>.<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.as_ptr">as_ptr</a>(), <a href="#135">name</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
 <a href=#138 id=138 data-nosnippet>138</a>            <span class="kw">if </span><a href="#137">v</a>.<a href="https://doc.rust-lang.org/nightly/core/primitive.pointer.html#method.is_null">is_null</a>() {
 <a href=#139 id=139 data-nosnippet>139</a>                <a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#variant.None">None</a>
 <a href=#140 id=140 data-nosnippet>140</a>            } <span class="kw">else </span>{
@@ -225,7 +225,7 @@
 <a href=#152 id=152 data-nosnippet>152</a>    #[doc(alias = <span class="string">"get_value_by_nick"</span>)]
 <a href=#153 id=153 data-nosnippet>153</a>    </span><span class="kw">pub fn </span>value_by_nick(<span class="kw-2">&amp;</span><span class="self">self</span>, nick: <span class="kw-2">&amp;</span><a href="https://doc.rust-lang.org/nightly/std/primitive.str.html">str</a>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;<span class="kw-2">&amp;</span><a href="#257">EnumValue</a>&gt; {
 <a href=#154 id=154 data-nosnippet>154</a>        <span class="kw">unsafe </span>{
-<a href=#155 id=155 data-nosnippet>155</a>            <span class="kw">let </span>v = gobject_ffi::<a href="../../gobject_sys/fn.g_enum_get_value_by_nick.html">g_enum_get_value_by_nick</a>(<a class="self" href="#153">self</a>.<span class="number">0</span>.<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.as_ptr">as_ptr</a>(), <a href="#153">nick</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
+<a href=#155 id=155 data-nosnippet>155</a>            <span class="kw">let </span>v = gobject_ffi::g_enum_get_value_by_nick(<a class="self" href="#153">self</a>.<span class="number">0</span>.<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.as_ptr">as_ptr</a>(), <a href="#153">nick</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
 <a href=#156 id=156 data-nosnippet>156</a>            <span class="kw">if </span><a href="#155">v</a>.<a href="https://doc.rust-lang.org/nightly/core/primitive.pointer.html#method.is_null">is_null</a>() {
 <a href=#157 id=157 data-nosnippet>157</a>                <a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#variant.None">None</a>
 <a href=#158 id=158 data-nosnippet>158</a>            } <span class="kw">else </span>{
@@ -282,16 +282,16 @@
 <a href=#209 id=209 data-nosnippet>209</a>        const_static_values: <span class="kw-2">&amp;</span><span class="lifetime">'static </span><a href="#394">EnumValues</a>,
 <a href=#210 id=210 data-nosnippet>210</a>    ) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;<a href="gobject/type_info.rs.html#17">TypeInfo</a>&gt; {
 <a href=#211 id=211 data-nosnippet>211</a>        <span class="kw">unsafe </span>{
-<a href=#212 id=212 data-nosnippet>212</a>            <span class="kw">let </span>is_enum: <a href="https://doc.rust-lang.org/nightly/std/primitive.bool.html">bool</a> = <a href="translate.rs.html#1417-1419">from_glib</a>(gobject_ffi::<a href="../../gobject_sys/fn.g_type_is_a.html">g_type_is_a</a>(
+<a href=#212 id=212 data-nosnippet>212</a>            <span class="kw">let </span>is_enum: <a href="https://doc.rust-lang.org/nightly/std/primitive.bool.html">bool</a> = <a href="translate.rs.html#1417-1419">from_glib</a>(gobject_ffi::g_type_is_a(
 <a href=#213 id=213 data-nosnippet>213</a>                <a href="#208">type_</a>.<a href="translate.rs.html#334">into_glib</a>(),
-<a href=#214 id=214 data-nosnippet>214</a>                gobject_ffi::<a href="../../gobject_sys/constant.G_TYPE_ENUM.html">G_TYPE_ENUM</a>,
+<a href=#214 id=214 data-nosnippet>214</a>                gobject_ffi::G_TYPE_ENUM,
 <a href=#215 id=215 data-nosnippet>215</a>            ));
 <a href=#216 id=216 data-nosnippet>216</a>            <span class="kw">if </span>!<a href="#212">is_enum</a> {
 <a href=#217 id=217 data-nosnippet>217</a>                <span class="kw">return </span><a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#variant.None">None</a>;
 <a href=#218 id=218 data-nosnippet>218</a>            }
 <a href=#219 id=219 data-nosnippet>219</a>
 <a href=#220 id=220 data-nosnippet>220</a>            <span class="kw">let </span>info = <a href="gobject/type_info.rs.html#17">TypeInfo</a>::<a href="https://doc.rust-lang.org/nightly/core/default/trait.Default.html#tymethod.default">default</a>();
-<a href=#221 id=221 data-nosnippet>221</a>            gobject_ffi::<a href="../../gobject_sys/fn.g_enum_complete_type_info.html">g_enum_complete_type_info</a>(
+<a href=#221 id=221 data-nosnippet>221</a>            gobject_ffi::g_enum_complete_type_info(
 <a href=#222 id=222 data-nosnippet>222</a>                <a href="#208">type_</a>.<a href="translate.rs.html#334">into_glib</a>(),
 <a href=#223 id=223 data-nosnippet>223</a>                <a href="#220">info</a>.<a href="gobject/type_info.rs.html#24-26">as_ptr</a>(),
 <a href=#224 id=224 data-nosnippet>224</a>                <a href="#209">const_static_values</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>,
@@ -305,7 +305,7 @@
 <a href=#232 id=232 data-nosnippet>232</a>    <span class="attr">#[inline]
 <a href=#233 id=233 data-nosnippet>233</a>    </span><span class="kw">fn </span>drop(<span class="kw-2">&amp;mut </span><span class="self">self</span>) {
 <a href=#234 id=234 data-nosnippet>234</a>        <span class="kw">unsafe </span>{
-<a href=#235 id=235 data-nosnippet>235</a>            gobject_ffi::<a href="../../gobject_sys/fn.g_type_class_unref.html">g_type_class_unref</a>(<a class="self" href="#233">self</a>.<span class="number">0</span>.<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.as_ptr">as_ptr</a>() <span class="kw">as </span><span class="kw-2">*mut </span><span class="kw">_</span>);
+<a href=#235 id=235 data-nosnippet>235</a>            gobject_ffi::g_type_class_unref(<a class="self" href="#233">self</a>.<span class="number">0</span>.<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.as_ptr">as_ptr</a>() <span class="kw">as </span><span class="kw-2">*mut </span><span class="kw">_</span>);
 <a href=#236 id=236 data-nosnippet>236</a>        }
 <a href=#237 id=237 data-nosnippet>237</a>    }
 <a href=#238 id=238 data-nosnippet>238</a>}
@@ -314,7 +314,7 @@
 <a href=#241 id=241 data-nosnippet>241</a>    <span class="attr">#[inline]
 <a href=#242 id=242 data-nosnippet>242</a>    </span><span class="kw">fn </span>clone(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="self">Self </span>{
 <a href=#243 id=243 data-nosnippet>243</a>        <span class="kw">unsafe </span>{
-<a href=#244 id=244 data-nosnippet>244</a>            <span class="self">Self</span>(ptr::<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html">NonNull</a>::<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.new">new</a>(gobject_ffi::<a href="../../gobject_sys/fn.g_type_class_ref.html">g_type_class_ref</a>(<a class="self" href="#242">self</a>.<a href="#106-108">type_</a>().<a href="translate.rs.html#334">into_glib</a>()) <span class="kw">as </span><span class="kw-2">*mut </span><span class="kw">_</span>).<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.unwrap">unwrap</a>())
+<a href=#244 id=244 data-nosnippet>244</a>            <span class="self">Self</span>(ptr::<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html">NonNull</a>::<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.new">new</a>(gobject_ffi::g_type_class_ref(<a class="self" href="#242">self</a>.<a href="#106-108">type_</a>().<a href="translate.rs.html#334">into_glib</a>()) <span class="kw">as </span><span class="kw-2">*mut </span><span class="kw">_</span>).<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.unwrap">unwrap</a>())
 <a href=#245 id=245 data-nosnippet>245</a>        }
 <a href=#246 id=246 data-nosnippet>246</a>    }
 <a href=#247 id=247 data-nosnippet>247</a>}
@@ -327,7 +327,7 @@
 <a href=#254 id=254 data-nosnippet>254</a></span><span class="attr">#[doc(alias = <span class="string">"GEnumValue"</span>)]
 <a href=#255 id=255 data-nosnippet>255</a>#[derive(<a href="https://doc.rust-lang.org/nightly/core/marker/derive.Copy.html">Copy</a>, <a href="https://doc.rust-lang.org/nightly/core/clone/derive.Clone.html">Clone</a>)]
 <a href=#256 id=256 data-nosnippet>256</a>#[repr(transparent)]
-<a href=#257 id=257 data-nosnippet>257</a></span><span class="kw">pub struct </span><a href="../../glib/enums/struct.EnumValue.html">EnumValue</a>(gobject_ffi::<a href="../../gobject_sys/struct.GEnumValue.html">GEnumValue</a>);
+<a href=#257 id=257 data-nosnippet>257</a></span><span class="kw">pub struct </span><a href="../../glib/enums/struct.EnumValue.html">EnumValue</a>(gobject_ffi::GEnumValue);
 <a href=#258 id=258 data-nosnippet>258</a>
 <a href=#259 id=259 data-nosnippet>259</a><span class="kw">unsafe impl </span><a href="https://doc.rust-lang.org/nightly/core/marker/trait.Send.html">Send</a> <span class="kw">for </span><a href="#257">EnumValue</a> {}
 <a href=#260 id=260 data-nosnippet>260</a><span class="kw">unsafe impl </span><a href="https://doc.rust-lang.org/nightly/core/marker/trait.Sync.html">Sync</a> <span class="kw">for </span><a href="#257">EnumValue</a> {}
@@ -348,7 +348,7 @@
 <a href=#275 id=275 data-nosnippet>275</a>    ///
 <a href=#276 id=276 data-nosnippet>276</a>    /// It is the responsibility of the caller to ensure `GEnumValue` is
 <a href=#277 id=277 data-nosnippet>277</a>    /// valid.
-<a href=#278 id=278 data-nosnippet>278</a>    </span><span class="kw">pub const unsafe fn </span>unsafe_from(g_value: gobject_ffi::<a href="../../gobject_sys/struct.GEnumValue.html">GEnumValue</a>) -&gt; <span class="self">Self </span>{
+<a href=#278 id=278 data-nosnippet>278</a>    </span><span class="kw">pub const unsafe fn </span>unsafe_from(g_value: gobject_ffi::GEnumValue) -&gt; <span class="self">Self </span>{
 <a href=#279 id=279 data-nosnippet>279</a>        <span class="self">Self</span>(<a href="#278">g_value</a>)
 <a href=#280 id=280 data-nosnippet>280</a>    }
 <a href=#281 id=281 data-nosnippet>281</a>
@@ -390,7 +390,7 @@
 <a href=#317 id=317 data-nosnippet>317</a>    </span><span class="kw">pub fn </span>to_value(<span class="kw-2">&amp;</span><span class="self">self</span>, enum_: <span class="kw-2">&amp;</span><a href="#61">EnumClass</a>) -&gt; <a href="value.rs.html#490-533">Value</a> {
 <a href=#318 id=318 data-nosnippet>318</a>        <span class="kw">unsafe </span>{
 <a href=#319 id=319 data-nosnippet>319</a>            <span class="kw">let </span><span class="kw-2">mut </span>v = <a href="value.rs.html#490-533">Value</a>::<a href="value.rs.html#559-565">from_type_unchecked</a>(<a href="#317">enum_</a>.<a href="#106-108">type_</a>());
-<a href=#320 id=320 data-nosnippet>320</a>            gobject_ffi::<a href="../../gobject_sys/fn.g_value_set_enum.html">g_value_set_enum</a>(<a href="#319">v</a>.<a href="translate.rs.html#467">to_glib_none_mut</a>().<span class="number">0</span>, <a class="self" href="#317">self</a>.<span class="number">0</span>.value);
+<a href=#320 id=320 data-nosnippet>320</a>            gobject_ffi::g_value_set_enum(<a href="#319">v</a>.<a href="translate.rs.html#467">to_glib_none_mut</a>().<span class="number">0</span>, <a class="self" href="#317">self</a>.<span class="number">0</span>.value);
 <a href=#321 id=321 data-nosnippet>321</a>            <a href="#319">v</a>
 <a href=#322 id=322 data-nosnippet>322</a>        }
 <a href=#323 id=323 data-nosnippet>323</a>    }
@@ -427,8 +427,8 @@
 <a href=#354 id=354 data-nosnippet>354</a>    }
 <a href=#355 id=355 data-nosnippet>355</a>}
 <a href=#356 id=356 data-nosnippet>356</a>
-<a href=#357 id=357 data-nosnippet>357</a><span class="kw">impl </span><a href="translate.rs.html#318-327">UnsafeFrom</a>&lt;gobject_ffi::<a href="../../gobject_sys/struct.GEnumValue.html">GEnumValue</a>&gt; <span class="kw">for </span><a href="#257">EnumValue</a> {
-<a href=#358 id=358 data-nosnippet>358</a>    <span class="kw">unsafe fn </span>unsafe_from(g_value: gobject_ffi::<a href="../../gobject_sys/struct.GEnumValue.html">GEnumValue</a>) -&gt; <span class="self">Self </span>{
+<a href=#357 id=357 data-nosnippet>357</a><span class="kw">impl </span><a href="translate.rs.html#318-327">UnsafeFrom</a>&lt;gobject_ffi::GEnumValue&gt; <span class="kw">for </span><a href="#257">EnumValue</a> {
+<a href=#358 id=358 data-nosnippet>358</a>    <span class="kw">unsafe fn </span>unsafe_from(g_value: gobject_ffi::GEnumValue) -&gt; <span class="self">Self </span>{
 <a href=#359 id=359 data-nosnippet>359</a>        <span class="kw">unsafe </span>{ <span class="self">Self</span>::<a href="#278-280">unsafe_from</a>(<a href="#358">g_value</a>) }
 <a href=#360 id=360 data-nosnippet>360</a>    }
 <a href=#361 id=361 data-nosnippet>361</a>}
@@ -448,9 +448,9 @@
 <a href=#375 id=375 data-nosnippet>375</a><span class="comment">// rustdoc-stripper-ignore-next
 <a href=#376 id=376 data-nosnippet>376</a></span><span class="doccomment">/// Define the zero value and the associated GLib type.
 <a href=#377 id=377 data-nosnippet>377</a></span><span class="kw">impl </span><a href="#1127-1130">EnumerationValue</a>&lt;<a href="#257">EnumValue</a>&gt; <span class="kw">for </span><a href="#257">EnumValue</a> {
-<a href=#378 id=378 data-nosnippet>378</a>    <span class="kw">type </span>GlibType = gobject_ffi::<a href="../../gobject_sys/struct.GEnumValue.html">GEnumValue</a>;
+<a href=#378 id=378 data-nosnippet>378</a>    <span class="kw">type </span>GlibType = gobject_ffi::GEnumValue;
 <a href=#379 id=379 data-nosnippet>379</a>    <span class="kw">const </span>ZERO: <a href="#257">EnumValue</a> = <span class="kw">unsafe </span>{
-<a href=#380 id=380 data-nosnippet>380</a>        <a href="#257">EnumValue</a>::<a href="#278-280">unsafe_from</a>(gobject_ffi::<a href="../../gobject_sys/struct.GEnumValue.html">GEnumValue</a> {
+<a href=#380 id=380 data-nosnippet>380</a>        <a href="#257">EnumValue</a>::<a href="#278-280">unsafe_from</a>(gobject_ffi::GEnumValue {
 <a href=#381 id=381 data-nosnippet>381</a>            value: <span class="number">0</span>,
 <a href=#382 id=382 data-nosnippet>382</a>            value_name: ptr::<a href="https://doc.rust-lang.org/nightly/core/ptr/fn.null.html">null</a>(),
 <a href=#383 id=383 data-nosnippet>383</a>            value_nick: ptr::<a href="https://doc.rust-lang.org/nightly/core/ptr/fn.null.html">null</a>(),
@@ -499,7 +499,7 @@
 <a href=#426 id=426 data-nosnippet>426</a>/// using them
 <a href=#427 id=427 data-nosnippet>427</a></span><span class="attr">#[doc(alias = <span class="string">"GFlagsClass"</span>)]
 <a href=#428 id=428 data-nosnippet>428</a>#[repr(transparent)]
-<a href=#429 id=429 data-nosnippet>429</a></span><span class="kw">pub struct </span><a href="../../glib/enums/struct.FlagsClass.html">FlagsClass</a>(ptr::<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html">NonNull</a>&lt;gobject_ffi::<a href="../../gobject_sys/struct.GFlagsClass.html">GFlagsClass</a>&gt;);
+<a href=#429 id=429 data-nosnippet>429</a></span><span class="kw">pub struct </span><a href="../../glib/enums/struct.FlagsClass.html">FlagsClass</a>(ptr::<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html">NonNull</a>&lt;gobject_ffi::GFlagsClass&gt;);
 <a href=#430 id=430 data-nosnippet>430</a>
 <a href=#431 id=431 data-nosnippet>431</a><span class="kw">unsafe impl </span><a href="https://doc.rust-lang.org/nightly/core/marker/trait.Send.html">Send</a> <span class="kw">for </span><a href="#429">FlagsClass</a> {}
 <a href=#432 id=432 data-nosnippet>432</a><span class="kw">unsafe impl </span><a href="https://doc.rust-lang.org/nightly/core/marker/trait.Sync.html">Sync</a> <span class="kw">for </span><a href="#429">FlagsClass</a> {}
@@ -527,16 +527,16 @@
 <a href=#454 id=454 data-nosnippet>454</a>    /// Returns `None` if `type_` is not representing a flags type.
 <a href=#455 id=455 data-nosnippet>455</a>    </span><span class="kw">pub fn </span>with_type(type_: <a href="types.rs.html#22">Type</a>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;<span class="self">Self</span>&gt; {
 <a href=#456 id=456 data-nosnippet>456</a>        <span class="kw">unsafe </span>{
-<a href=#457 id=457 data-nosnippet>457</a>            <span class="kw">let </span>is_flags: <a href="https://doc.rust-lang.org/nightly/std/primitive.bool.html">bool</a> = <a href="translate.rs.html#1417-1419">from_glib</a>(gobject_ffi::<a href="../../gobject_sys/fn.g_type_is_a.html">g_type_is_a</a>(
+<a href=#457 id=457 data-nosnippet>457</a>            <span class="kw">let </span>is_flags: <a href="https://doc.rust-lang.org/nightly/std/primitive.bool.html">bool</a> = <a href="translate.rs.html#1417-1419">from_glib</a>(gobject_ffi::g_type_is_a(
 <a href=#458 id=458 data-nosnippet>458</a>                <a href="#455">type_</a>.<a href="translate.rs.html#334">into_glib</a>(),
-<a href=#459 id=459 data-nosnippet>459</a>                gobject_ffi::<a href="../../gobject_sys/constant.G_TYPE_FLAGS.html">G_TYPE_FLAGS</a>,
+<a href=#459 id=459 data-nosnippet>459</a>                gobject_ffi::G_TYPE_FLAGS,
 <a href=#460 id=460 data-nosnippet>460</a>            ));
 <a href=#461 id=461 data-nosnippet>461</a>            <span class="kw">if </span>!<a href="#457">is_flags</a> {
 <a href=#462 id=462 data-nosnippet>462</a>                <span class="kw">return </span><a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#variant.None">None</a>;
 <a href=#463 id=463 data-nosnippet>463</a>            }
 <a href=#464 id=464 data-nosnippet>464</a>
 <a href=#465 id=465 data-nosnippet>465</a>            <a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#variant.Some">Some</a>(<a href="#429">FlagsClass</a>(
-<a href=#466 id=466 data-nosnippet>466</a>                ptr::<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html">NonNull</a>::<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.new">new</a>(gobject_ffi::<a href="../../gobject_sys/fn.g_type_class_ref.html">g_type_class_ref</a>(<a href="#455">type_</a>.<a href="translate.rs.html#334">into_glib</a>()) <span class="kw">as </span><span class="kw-2">*mut </span><span class="kw">_</span>)
+<a href=#466 id=466 data-nosnippet>466</a>                ptr::<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html">NonNull</a>::<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.new">new</a>(gobject_ffi::g_type_class_ref(<a href="#455">type_</a>.<a href="translate.rs.html#334">into_glib</a>()) <span class="kw">as </span><span class="kw-2">*mut </span><span class="kw">_</span>)
 <a href=#467 id=467 data-nosnippet>467</a>                    .<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.unwrap">unwrap</a>(),
 <a href=#468 id=468 data-nosnippet>468</a>            ))
 <a href=#469 id=469 data-nosnippet>469</a>        }
@@ -557,7 +557,7 @@
 <a href=#484 id=484 data-nosnippet>484</a>    #[doc(alias = <span class="string">"get_value"</span>)]
 <a href=#485 id=485 data-nosnippet>485</a>    </span><span class="kw">pub fn </span>value(<span class="kw-2">&amp;</span><span class="self">self</span>, value: <a href="https://doc.rust-lang.org/nightly/std/primitive.u32.html">u32</a>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;<span class="kw-2">&amp;</span><a href="#867">FlagsValue</a>&gt; {
 <a href=#486 id=486 data-nosnippet>486</a>        <span class="kw">unsafe </span>{
-<a href=#487 id=487 data-nosnippet>487</a>            <span class="kw">let </span>v = gobject_ffi::<a href="../../gobject_sys/fn.g_flags_get_first_value.html">g_flags_get_first_value</a>(<a class="self" href="#485">self</a>.<span class="number">0</span>.<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.as_ptr">as_ptr</a>(), <a href="#485">value</a>);
+<a href=#487 id=487 data-nosnippet>487</a>            <span class="kw">let </span>v = gobject_ffi::g_flags_get_first_value(<a class="self" href="#485">self</a>.<span class="number">0</span>.<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.as_ptr">as_ptr</a>(), <a href="#485">value</a>);
 <a href=#488 id=488 data-nosnippet>488</a>            <span class="kw">if </span><a href="#487">v</a>.<a href="https://doc.rust-lang.org/nightly/core/primitive.pointer.html#method.is_null">is_null</a>() {
 <a href=#489 id=489 data-nosnippet>489</a>                <a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#variant.None">None</a>
 <a href=#490 id=490 data-nosnippet>490</a>            } <span class="kw">else </span>{
@@ -575,7 +575,7 @@
 <a href=#502 id=502 data-nosnippet>502</a>    #[doc(alias = <span class="string">"get_value_by_name"</span>)]
 <a href=#503 id=503 data-nosnippet>503</a>    </span><span class="kw">pub fn </span>value_by_name(<span class="kw-2">&amp;</span><span class="self">self</span>, name: <span class="kw-2">&amp;</span><a href="https://doc.rust-lang.org/nightly/std/primitive.str.html">str</a>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;<span class="kw-2">&amp;</span><a href="#867">FlagsValue</a>&gt; {
 <a href=#504 id=504 data-nosnippet>504</a>        <span class="kw">unsafe </span>{
-<a href=#505 id=505 data-nosnippet>505</a>            <span class="kw">let </span>v = gobject_ffi::<a href="../../gobject_sys/fn.g_flags_get_value_by_name.html">g_flags_get_value_by_name</a>(<a class="self" href="#503">self</a>.<span class="number">0</span>.<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.as_ptr">as_ptr</a>(), <a href="#503">name</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
+<a href=#505 id=505 data-nosnippet>505</a>            <span class="kw">let </span>v = gobject_ffi::g_flags_get_value_by_name(<a class="self" href="#503">self</a>.<span class="number">0</span>.<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.as_ptr">as_ptr</a>(), <a href="#503">name</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
 <a href=#506 id=506 data-nosnippet>506</a>            <span class="kw">if </span><a href="#505">v</a>.<a href="https://doc.rust-lang.org/nightly/core/primitive.pointer.html#method.is_null">is_null</a>() {
 <a href=#507 id=507 data-nosnippet>507</a>                <a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#variant.None">None</a>
 <a href=#508 id=508 data-nosnippet>508</a>            } <span class="kw">else </span>{
@@ -593,7 +593,7 @@
 <a href=#520 id=520 data-nosnippet>520</a>    #[doc(alias = <span class="string">"get_value_by_nick"</span>)]
 <a href=#521 id=521 data-nosnippet>521</a>    </span><span class="kw">pub fn </span>value_by_nick(<span class="kw-2">&amp;</span><span class="self">self</span>, nick: <span class="kw-2">&amp;</span><a href="https://doc.rust-lang.org/nightly/std/primitive.str.html">str</a>) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;<span class="kw-2">&amp;</span><a href="#867">FlagsValue</a>&gt; {
 <a href=#522 id=522 data-nosnippet>522</a>        <span class="kw">unsafe </span>{
-<a href=#523 id=523 data-nosnippet>523</a>            <span class="kw">let </span>v = gobject_ffi::<a href="../../gobject_sys/fn.g_flags_get_value_by_nick.html">g_flags_get_value_by_nick</a>(<a class="self" href="#521">self</a>.<span class="number">0</span>.<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.as_ptr">as_ptr</a>(), <a href="#521">nick</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
+<a href=#523 id=523 data-nosnippet>523</a>            <span class="kw">let </span>v = gobject_ffi::g_flags_get_value_by_nick(<a class="self" href="#521">self</a>.<span class="number">0</span>.<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.as_ptr">as_ptr</a>(), <a href="#521">nick</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
 <a href=#524 id=524 data-nosnippet>524</a>            <span class="kw">if </span><a href="#523">v</a>.<a href="https://doc.rust-lang.org/nightly/core/primitive.pointer.html#method.is_null">is_null</a>() {
 <a href=#525 id=525 data-nosnippet>525</a>                <a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#variant.None">None</a>
 <a href=#526 id=526 data-nosnippet>526</a>            } <span class="kw">else </span>{
@@ -643,7 +643,7 @@
 <a href=#570 id=570 data-nosnippet>570</a>                <span class="kw">return </span><span class="bool-val">false</span>;
 <a href=#571 id=571 data-nosnippet>571</a>            }
 <a href=#572 id=572 data-nosnippet>572</a>
-<a href=#573 id=573 data-nosnippet>573</a>            <span class="kw">let </span>flags = gobject_ffi::<a href="../../gobject_sys/fn.g_value_get_flags.html">g_value_get_flags</a>(<a href="#567">value</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
+<a href=#573 id=573 data-nosnippet>573</a>            <span class="kw">let </span>flags = gobject_ffi::g_value_get_flags(<a href="#567">value</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
 <a href=#574 id=574 data-nosnippet>574</a>            <a href="#573">flags</a> &amp; <a href="#567">f</a> != <span class="number">0
 <a href=#575 id=575 data-nosnippet>575</a>        </span>}
 <a href=#576 id=576 data-nosnippet>576</a>    }
@@ -657,7 +657,7 @@
 <a href=#584 id=584 data-nosnippet>584</a>            }
 <a href=#585 id=585 data-nosnippet>585</a>
 <a href=#586 id=586 data-nosnippet>586</a>            <span class="kw">if let </span><a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#variant.Some">Some</a>(f) = <a class="self" href="#580">self</a>.<a href="#503-512">value_by_name</a>(<a href="#580">name</a>) {
-<a href=#587 id=587 data-nosnippet>587</a>                <span class="kw">let </span>flags = gobject_ffi::<a href="../../gobject_sys/fn.g_value_get_flags.html">g_value_get_flags</a>(<a href="#580">value</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
+<a href=#587 id=587 data-nosnippet>587</a>                <span class="kw">let </span>flags = gobject_ffi::g_value_get_flags(<a href="#580">value</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
 <a href=#588 id=588 data-nosnippet>588</a>                <a href="#587">flags</a> &amp; <a href="#586">f</a>.<a href="#895-897">value</a>() != <span class="number">0
 <a href=#589 id=589 data-nosnippet>589</a>            </span>} <span class="kw">else </span>{
 <a href=#590 id=590 data-nosnippet>590</a>                <span class="bool-val">false
@@ -674,7 +674,7 @@
 <a href=#601 id=601 data-nosnippet>601</a>            }
 <a href=#602 id=602 data-nosnippet>602</a>
 <a href=#603 id=603 data-nosnippet>603</a>            <span class="kw">if let </span><a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#variant.Some">Some</a>(f) = <a class="self" href="#597">self</a>.<a href="#521-530">value_by_nick</a>(<a href="#597">nick</a>) {
-<a href=#604 id=604 data-nosnippet>604</a>                <span class="kw">let </span>flags = gobject_ffi::<a href="../../gobject_sys/fn.g_value_get_flags.html">g_value_get_flags</a>(<a href="#597">value</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
+<a href=#604 id=604 data-nosnippet>604</a>                <span class="kw">let </span>flags = gobject_ffi::g_value_get_flags(<a href="#597">value</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
 <a href=#605 id=605 data-nosnippet>605</a>                <a href="#604">flags</a> &amp; <a href="#603">f</a>.<a href="#895-897">value</a>() != <span class="number">0
 <a href=#606 id=606 data-nosnippet>606</a>            </span>} <span class="kw">else </span>{
 <a href=#607 id=607 data-nosnippet>607</a>                <span class="bool-val">false
@@ -696,8 +696,8 @@
 <a href=#623 id=623 data-nosnippet>623</a>            }
 <a href=#624 id=624 data-nosnippet>624</a>
 <a href=#625 id=625 data-nosnippet>625</a>            <span class="kw">if let </span><a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#variant.Some">Some</a>(f) = <a class="self" href="#619">self</a>.<a href="#485-494">value</a>(<a href="#619">f</a>) {
-<a href=#626 id=626 data-nosnippet>626</a>                <span class="kw">let </span>flags = gobject_ffi::<a href="../../gobject_sys/fn.g_value_get_flags.html">g_value_get_flags</a>(<a href="#619">value</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
-<a href=#627 id=627 data-nosnippet>627</a>                gobject_ffi::<a href="../../gobject_sys/fn.g_value_set_flags.html">g_value_set_flags</a>(<a href="#619">value</a>.<a href="translate.rs.html#467">to_glib_none_mut</a>().<span class="number">0</span>, <a href="#626">flags</a> | <a href="#625">f</a>.<a href="#895-897">value</a>());
+<a href=#626 id=626 data-nosnippet>626</a>                <span class="kw">let </span>flags = gobject_ffi::g_value_get_flags(<a href="#619">value</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
+<a href=#627 id=627 data-nosnippet>627</a>                gobject_ffi::g_value_set_flags(<a href="#619">value</a>.<a href="translate.rs.html#467">to_glib_none_mut</a>().<span class="number">0</span>, <a href="#626">flags</a> | <a href="#625">f</a>.<a href="#895-897">value</a>());
 <a href=#628 id=628 data-nosnippet>628</a>                <a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html#variant.Ok">Ok</a>(<a href="#619">value</a>)
 <a href=#629 id=629 data-nosnippet>629</a>            } <span class="kw">else </span>{
 <a href=#630 id=630 data-nosnippet>630</a>                <a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html#variant.Err">Err</a>(<a href="#619">value</a>)
@@ -718,8 +718,8 @@
 <a href=#645 id=645 data-nosnippet>645</a>            }
 <a href=#646 id=646 data-nosnippet>646</a>
 <a href=#647 id=647 data-nosnippet>647</a>            <span class="kw">if let </span><a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#variant.Some">Some</a>(f) = <a class="self" href="#641">self</a>.<a href="#503-512">value_by_name</a>(<a href="#641">name</a>) {
-<a href=#648 id=648 data-nosnippet>648</a>                <span class="kw">let </span>flags = gobject_ffi::<a href="../../gobject_sys/fn.g_value_get_flags.html">g_value_get_flags</a>(<a href="#641">value</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
-<a href=#649 id=649 data-nosnippet>649</a>                gobject_ffi::<a href="../../gobject_sys/fn.g_value_set_flags.html">g_value_set_flags</a>(<a href="#641">value</a>.<a href="translate.rs.html#467">to_glib_none_mut</a>().<span class="number">0</span>, <a href="#648">flags</a> | <a href="#647">f</a>.<a href="#895-897">value</a>());
+<a href=#648 id=648 data-nosnippet>648</a>                <span class="kw">let </span>flags = gobject_ffi::g_value_get_flags(<a href="#641">value</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
+<a href=#649 id=649 data-nosnippet>649</a>                gobject_ffi::g_value_set_flags(<a href="#641">value</a>.<a href="translate.rs.html#467">to_glib_none_mut</a>().<span class="number">0</span>, <a href="#648">flags</a> | <a href="#647">f</a>.<a href="#895-897">value</a>());
 <a href=#650 id=650 data-nosnippet>650</a>                <a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html#variant.Ok">Ok</a>(<a href="#641">value</a>)
 <a href=#651 id=651 data-nosnippet>651</a>            } <span class="kw">else </span>{
 <a href=#652 id=652 data-nosnippet>652</a>                <a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html#variant.Err">Err</a>(<a href="#641">value</a>)
@@ -740,8 +740,8 @@
 <a href=#667 id=667 data-nosnippet>667</a>            }
 <a href=#668 id=668 data-nosnippet>668</a>
 <a href=#669 id=669 data-nosnippet>669</a>            <span class="kw">if let </span><a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#variant.Some">Some</a>(f) = <a class="self" href="#663">self</a>.<a href="#521-530">value_by_nick</a>(<a href="#663">nick</a>) {
-<a href=#670 id=670 data-nosnippet>670</a>                <span class="kw">let </span>flags = gobject_ffi::<a href="../../gobject_sys/fn.g_value_get_flags.html">g_value_get_flags</a>(<a href="#663">value</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
-<a href=#671 id=671 data-nosnippet>671</a>                gobject_ffi::<a href="../../gobject_sys/fn.g_value_set_flags.html">g_value_set_flags</a>(<a href="#663">value</a>.<a href="translate.rs.html#467">to_glib_none_mut</a>().<span class="number">0</span>, <a href="#670">flags</a> | <a href="#669">f</a>.<a href="#895-897">value</a>());
+<a href=#670 id=670 data-nosnippet>670</a>                <span class="kw">let </span>flags = gobject_ffi::g_value_get_flags(<a href="#663">value</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
+<a href=#671 id=671 data-nosnippet>671</a>                gobject_ffi::g_value_set_flags(<a href="#663">value</a>.<a href="translate.rs.html#467">to_glib_none_mut</a>().<span class="number">0</span>, <a href="#670">flags</a> | <a href="#669">f</a>.<a href="#895-897">value</a>());
 <a href=#672 id=672 data-nosnippet>672</a>                <a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html#variant.Ok">Ok</a>(<a href="#663">value</a>)
 <a href=#673 id=673 data-nosnippet>673</a>            } <span class="kw">else </span>{
 <a href=#674 id=674 data-nosnippet>674</a>                <a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html#variant.Err">Err</a>(<a href="#663">value</a>)
@@ -762,8 +762,8 @@
 <a href=#689 id=689 data-nosnippet>689</a>            }
 <a href=#690 id=690 data-nosnippet>690</a>
 <a href=#691 id=691 data-nosnippet>691</a>            <span class="kw">if let </span><a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#variant.Some">Some</a>(f) = <a class="self" href="#685">self</a>.<a href="#485-494">value</a>(<a href="#685">f</a>) {
-<a href=#692 id=692 data-nosnippet>692</a>                <span class="kw">let </span>flags = gobject_ffi::<a href="../../gobject_sys/fn.g_value_get_flags.html">g_value_get_flags</a>(<a href="#685">value</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
-<a href=#693 id=693 data-nosnippet>693</a>                gobject_ffi::<a href="../../gobject_sys/fn.g_value_set_flags.html">g_value_set_flags</a>(<a href="#685">value</a>.<a href="translate.rs.html#467">to_glib_none_mut</a>().<span class="number">0</span>, <a href="#692">flags</a> &amp; !<a href="#691">f</a>.<a href="#895-897">value</a>());
+<a href=#692 id=692 data-nosnippet>692</a>                <span class="kw">let </span>flags = gobject_ffi::g_value_get_flags(<a href="#685">value</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
+<a href=#693 id=693 data-nosnippet>693</a>                gobject_ffi::g_value_set_flags(<a href="#685">value</a>.<a href="translate.rs.html#467">to_glib_none_mut</a>().<span class="number">0</span>, <a href="#692">flags</a> &amp; !<a href="#691">f</a>.<a href="#895-897">value</a>());
 <a href=#694 id=694 data-nosnippet>694</a>                <a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html#variant.Ok">Ok</a>(<a href="#685">value</a>)
 <a href=#695 id=695 data-nosnippet>695</a>            } <span class="kw">else </span>{
 <a href=#696 id=696 data-nosnippet>696</a>                <a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html#variant.Err">Err</a>(<a href="#685">value</a>)
@@ -784,8 +784,8 @@
 <a href=#711 id=711 data-nosnippet>711</a>            }
 <a href=#712 id=712 data-nosnippet>712</a>
 <a href=#713 id=713 data-nosnippet>713</a>            <span class="kw">if let </span><a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#variant.Some">Some</a>(f) = <a class="self" href="#707">self</a>.<a href="#503-512">value_by_name</a>(<a href="#707">name</a>) {
-<a href=#714 id=714 data-nosnippet>714</a>                <span class="kw">let </span>flags = gobject_ffi::<a href="../../gobject_sys/fn.g_value_get_flags.html">g_value_get_flags</a>(<a href="#707">value</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
-<a href=#715 id=715 data-nosnippet>715</a>                gobject_ffi::<a href="../../gobject_sys/fn.g_value_set_flags.html">g_value_set_flags</a>(<a href="#707">value</a>.<a href="translate.rs.html#467">to_glib_none_mut</a>().<span class="number">0</span>, <a href="#714">flags</a> &amp; !<a href="#713">f</a>.<a href="#895-897">value</a>());
+<a href=#714 id=714 data-nosnippet>714</a>                <span class="kw">let </span>flags = gobject_ffi::g_value_get_flags(<a href="#707">value</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
+<a href=#715 id=715 data-nosnippet>715</a>                gobject_ffi::g_value_set_flags(<a href="#707">value</a>.<a href="translate.rs.html#467">to_glib_none_mut</a>().<span class="number">0</span>, <a href="#714">flags</a> &amp; !<a href="#713">f</a>.<a href="#895-897">value</a>());
 <a href=#716 id=716 data-nosnippet>716</a>                <a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html#variant.Ok">Ok</a>(<a href="#707">value</a>)
 <a href=#717 id=717 data-nosnippet>717</a>            } <span class="kw">else </span>{
 <a href=#718 id=718 data-nosnippet>718</a>                <a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html#variant.Err">Err</a>(<a href="#707">value</a>)
@@ -806,8 +806,8 @@
 <a href=#733 id=733 data-nosnippet>733</a>            }
 <a href=#734 id=734 data-nosnippet>734</a>
 <a href=#735 id=735 data-nosnippet>735</a>            <span class="kw">if let </span><a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#variant.Some">Some</a>(f) = <a class="self" href="#729">self</a>.<a href="#521-530">value_by_nick</a>(<a href="#729">nick</a>) {
-<a href=#736 id=736 data-nosnippet>736</a>                <span class="kw">let </span>flags = gobject_ffi::<a href="../../gobject_sys/fn.g_value_get_flags.html">g_value_get_flags</a>(<a href="#729">value</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
-<a href=#737 id=737 data-nosnippet>737</a>                gobject_ffi::<a href="../../gobject_sys/fn.g_value_set_flags.html">g_value_set_flags</a>(<a href="#729">value</a>.<a href="translate.rs.html#467">to_glib_none_mut</a>().<span class="number">0</span>, <a href="#736">flags</a> &amp; !<a href="#735">f</a>.<a href="#895-897">value</a>());
+<a href=#736 id=736 data-nosnippet>736</a>                <span class="kw">let </span>flags = gobject_ffi::g_value_get_flags(<a href="#729">value</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
+<a href=#737 id=737 data-nosnippet>737</a>                gobject_ffi::g_value_set_flags(<a href="#729">value</a>.<a href="translate.rs.html#467">to_glib_none_mut</a>().<span class="number">0</span>, <a href="#736">flags</a> &amp; !<a href="#735">f</a>.<a href="#895-897">value</a>());
 <a href=#738 id=738 data-nosnippet>738</a>                <a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html#variant.Ok">Ok</a>(<a href="#729">value</a>)
 <a href=#739 id=739 data-nosnippet>739</a>            } <span class="kw">else </span>{
 <a href=#740 id=740 data-nosnippet>740</a>                <a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/result/enum.Result.html#variant.Err">Err</a>(<a href="#729">value</a>)
@@ -875,16 +875,16 @@
 <a href=#802 id=802 data-nosnippet>802</a>        const_static_values: <span class="kw-2">&amp;</span><span class="lifetime">'static </span><a href="#985">FlagsValues</a>,
 <a href=#803 id=803 data-nosnippet>803</a>    ) -&gt; <a class="prelude-ty" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html">Option</a>&lt;<a href="gobject/type_info.rs.html#17">TypeInfo</a>&gt; {
 <a href=#804 id=804 data-nosnippet>804</a>        <span class="kw">unsafe </span>{
-<a href=#805 id=805 data-nosnippet>805</a>            <span class="kw">let </span>is_flags: <a href="https://doc.rust-lang.org/nightly/std/primitive.bool.html">bool</a> = <a href="translate.rs.html#1417-1419">from_glib</a>(gobject_ffi::<a href="../../gobject_sys/fn.g_type_is_a.html">g_type_is_a</a>(
+<a href=#805 id=805 data-nosnippet>805</a>            <span class="kw">let </span>is_flags: <a href="https://doc.rust-lang.org/nightly/std/primitive.bool.html">bool</a> = <a href="translate.rs.html#1417-1419">from_glib</a>(gobject_ffi::g_type_is_a(
 <a href=#806 id=806 data-nosnippet>806</a>                <a href="#801">type_</a>.<a href="translate.rs.html#334">into_glib</a>(),
-<a href=#807 id=807 data-nosnippet>807</a>                gobject_ffi::<a href="../../gobject_sys/constant.G_TYPE_FLAGS.html">G_TYPE_FLAGS</a>,
+<a href=#807 id=807 data-nosnippet>807</a>                gobject_ffi::G_TYPE_FLAGS,
 <a href=#808 id=808 data-nosnippet>808</a>            ));
 <a href=#809 id=809 data-nosnippet>809</a>            <span class="kw">if </span>!<a href="#805">is_flags</a> {
 <a href=#810 id=810 data-nosnippet>810</a>                <span class="kw">return </span><a class="prelude-val" href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#variant.None">None</a>;
 <a href=#811 id=811 data-nosnippet>811</a>            }
 <a href=#812 id=812 data-nosnippet>812</a>
 <a href=#813 id=813 data-nosnippet>813</a>            <span class="kw">let </span>info = <a href="gobject/type_info.rs.html#17">TypeInfo</a>::<a href="https://doc.rust-lang.org/nightly/core/default/trait.Default.html#tymethod.default">default</a>();
-<a href=#814 id=814 data-nosnippet>814</a>            gobject_ffi::<a href="../../gobject_sys/fn.g_flags_complete_type_info.html">g_flags_complete_type_info</a>(
+<a href=#814 id=814 data-nosnippet>814</a>            gobject_ffi::g_flags_complete_type_info(
 <a href=#815 id=815 data-nosnippet>815</a>                <a href="#801">type_</a>.<a href="translate.rs.html#334">into_glib</a>(),
 <a href=#816 id=816 data-nosnippet>816</a>                <a href="#813">info</a>.<a href="gobject/type_info.rs.html#24-26">as_ptr</a>(),
 <a href=#817 id=817 data-nosnippet>817</a>                <a href="#802">const_static_values</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>,
@@ -898,7 +898,7 @@
 <a href=#825 id=825 data-nosnippet>825</a>    <span class="attr">#[inline]
 <a href=#826 id=826 data-nosnippet>826</a>    </span><span class="kw">fn </span>drop(<span class="kw-2">&amp;mut </span><span class="self">self</span>) {
 <a href=#827 id=827 data-nosnippet>827</a>        <span class="kw">unsafe </span>{
-<a href=#828 id=828 data-nosnippet>828</a>            gobject_ffi::<a href="../../gobject_sys/fn.g_type_class_unref.html">g_type_class_unref</a>(<a class="self" href="#826">self</a>.<span class="number">0</span>.<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.as_ptr">as_ptr</a>() <span class="kw">as </span><span class="kw-2">*mut </span><span class="kw">_</span>);
+<a href=#828 id=828 data-nosnippet>828</a>            gobject_ffi::g_type_class_unref(<a class="self" href="#826">self</a>.<span class="number">0</span>.<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.as_ptr">as_ptr</a>() <span class="kw">as </span><span class="kw-2">*mut </span><span class="kw">_</span>);
 <a href=#829 id=829 data-nosnippet>829</a>        }
 <a href=#830 id=830 data-nosnippet>830</a>    }
 <a href=#831 id=831 data-nosnippet>831</a>}
@@ -907,7 +907,7 @@
 <a href=#834 id=834 data-nosnippet>834</a>    <span class="attr">#[inline]
 <a href=#835 id=835 data-nosnippet>835</a>    </span><span class="kw">fn </span>clone(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="self">Self </span>{
 <a href=#836 id=836 data-nosnippet>836</a>        <span class="kw">unsafe </span>{
-<a href=#837 id=837 data-nosnippet>837</a>            <span class="self">Self</span>(ptr::<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html">NonNull</a>::<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.new">new</a>(gobject_ffi::<a href="../../gobject_sys/fn.g_type_class_ref.html">g_type_class_ref</a>(<a class="self" href="#835">self</a>.<a href="#474-476">type_</a>().<a href="translate.rs.html#334">into_glib</a>()) <span class="kw">as </span><span class="kw-2">*mut </span><span class="kw">_</span>).<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.unwrap">unwrap</a>())
+<a href=#837 id=837 data-nosnippet>837</a>            <span class="self">Self</span>(ptr::<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html">NonNull</a>::<a href="https://doc.rust-lang.org/nightly/core/ptr/non_null/struct.NonNull.html#method.new">new</a>(gobject_ffi::g_type_class_ref(<a class="self" href="#835">self</a>.<a href="#474-476">type_</a>().<a href="translate.rs.html#334">into_glib</a>()) <span class="kw">as </span><span class="kw-2">*mut </span><span class="kw">_</span>).<a href="https://doc.rust-lang.org/nightly/core/option/enum.Option.html#method.unwrap">unwrap</a>())
 <a href=#838 id=838 data-nosnippet>838</a>        }
 <a href=#839 id=839 data-nosnippet>839</a>    }
 <a href=#840 id=840 data-nosnippet>840</a>}
@@ -937,7 +937,7 @@
 <a href=#864 id=864 data-nosnippet>864</a></span><span class="attr">#[doc(alias = <span class="string">"GFlagsValue"</span>)]
 <a href=#865 id=865 data-nosnippet>865</a>#[derive(<a href="https://doc.rust-lang.org/nightly/core/marker/derive.Copy.html">Copy</a>, <a href="https://doc.rust-lang.org/nightly/core/clone/derive.Clone.html">Clone</a>)]
 <a href=#866 id=866 data-nosnippet>866</a>#[repr(transparent)]
-<a href=#867 id=867 data-nosnippet>867</a></span><span class="kw">pub struct </span><a href="../../glib/enums/struct.FlagsValue.html">FlagsValue</a>(gobject_ffi::<a href="../../gobject_sys/struct.GFlagsValue.html">GFlagsValue</a>);
+<a href=#867 id=867 data-nosnippet>867</a></span><span class="kw">pub struct </span><a href="../../glib/enums/struct.FlagsValue.html">FlagsValue</a>(gobject_ffi::GFlagsValue);
 <a href=#868 id=868 data-nosnippet>868</a>
 <a href=#869 id=869 data-nosnippet>869</a><span class="kw">unsafe impl </span><a href="https://doc.rust-lang.org/nightly/core/marker/trait.Send.html">Send</a> <span class="kw">for </span><a href="#867">FlagsValue</a> {}
 <a href=#870 id=870 data-nosnippet>870</a><span class="kw">unsafe impl </span><a href="https://doc.rust-lang.org/nightly/core/marker/trait.Sync.html">Sync</a> <span class="kw">for </span><a href="#867">FlagsValue</a> {}
@@ -958,7 +958,7 @@
 <a href=#885 id=885 data-nosnippet>885</a>    ///
 <a href=#886 id=886 data-nosnippet>886</a>    /// It is the responsibility of the caller to ensure `GFlagsValue` is
 <a href=#887 id=887 data-nosnippet>887</a>    /// valid.
-<a href=#888 id=888 data-nosnippet>888</a>    </span><span class="kw">pub const unsafe fn </span>unsafe_from(g_value: gobject_ffi::<a href="../../gobject_sys/struct.GFlagsValue.html">GFlagsValue</a>) -&gt; <span class="self">Self </span>{
+<a href=#888 id=888 data-nosnippet>888</a>    </span><span class="kw">pub const unsafe fn </span>unsafe_from(g_value: gobject_ffi::GFlagsValue) -&gt; <span class="self">Self </span>{
 <a href=#889 id=889 data-nosnippet>889</a>        <span class="self">Self</span>(<a href="#888">g_value</a>)
 <a href=#890 id=890 data-nosnippet>890</a>    }
 <a href=#891 id=891 data-nosnippet>891</a>
@@ -1000,7 +1000,7 @@
 <a href=#927 id=927 data-nosnippet>927</a>    </span><span class="kw">pub fn </span>to_value(<span class="kw-2">&amp;</span><span class="self">self</span>, flags: <span class="kw-2">&amp;</span><a href="#429">FlagsClass</a>) -&gt; <a href="value.rs.html#490-533">Value</a> {
 <a href=#928 id=928 data-nosnippet>928</a>        <span class="kw">unsafe </span>{
 <a href=#929 id=929 data-nosnippet>929</a>            <span class="kw">let </span><span class="kw-2">mut </span>v = <a href="value.rs.html#490-533">Value</a>::<a href="value.rs.html#559-565">from_type_unchecked</a>(<a href="#927">flags</a>.<a href="#474-476">type_</a>());
-<a href=#930 id=930 data-nosnippet>930</a>            gobject_ffi::<a href="../../gobject_sys/fn.g_value_set_flags.html">g_value_set_flags</a>(<a href="#929">v</a>.<a href="translate.rs.html#467">to_glib_none_mut</a>().<span class="number">0</span>, <a class="self" href="#927">self</a>.<span class="number">0</span>.value);
+<a href=#930 id=930 data-nosnippet>930</a>            gobject_ffi::g_value_set_flags(<a href="#929">v</a>.<a href="translate.rs.html#467">to_glib_none_mut</a>().<span class="number">0</span>, <a class="self" href="#927">self</a>.<span class="number">0</span>.value);
 <a href=#931 id=931 data-nosnippet>931</a>            <a href="#929">v</a>
 <a href=#932 id=932 data-nosnippet>932</a>        }
 <a href=#933 id=933 data-nosnippet>933</a>    }
@@ -1011,7 +1011,7 @@
 <a href=#938 id=938 data-nosnippet>938</a>        <span class="kw">unsafe </span>{
 <a href=#939 id=939 data-nosnippet>939</a>            <span class="kw">let </span>flags_class = FlagsClass::with_type(value.type_())<span class="question-mark">?</span>;
 <a href=#940 id=940 data-nosnippet>940</a>            <span class="kw">let </span><span class="kw-2">mut </span>res = <a href="https://doc.rust-lang.org/nightly/alloc/vec/struct.Vec.html">Vec</a>::<a href="https://doc.rust-lang.org/nightly/alloc/vec/struct.Vec.html#method.new">new</a>();
-<a href=#941 id=941 data-nosnippet>941</a>            <span class="kw">let </span>f = gobject_ffi::<a href="../../gobject_sys/fn.g_value_get_flags.html">g_value_get_flags</a>(<a href="#937">value</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
+<a href=#941 id=941 data-nosnippet>941</a>            <span class="kw">let </span>f = gobject_ffi::g_value_get_flags(<a href="#937">value</a>.<a href="translate.rs.html#437">to_glib_none</a>().<span class="number">0</span>);
 <a href=#942 id=942 data-nosnippet>942</a>            <span class="kw">for </span>v <span class="kw">in </span>flags_class.values() {
 <a href=#943 id=943 data-nosnippet>943</a>                <span class="kw">if </span>v.value() &amp; f != <span class="number">0 </span>{
 <a href=#944 id=944 data-nosnippet>944</a>                    res.push(<span class="kw-2">&amp;*</span>(v <span class="kw">as </span><span class="kw-2">*const </span>FlagsValue));
@@ -1030,8 +1030,8 @@
 <a href=#957 id=957 data-nosnippet>957</a>
 <a href=#958 id=958 data-nosnippet>958</a><span class="kw">impl </span><a href="https://doc.rust-lang.org/nightly/core/cmp/trait.Eq.html">Eq</a> <span class="kw">for </span><a href="#867">FlagsValue</a> {}
 <a href=#959 id=959 data-nosnippet>959</a>
-<a href=#960 id=960 data-nosnippet>960</a><span class="kw">impl </span><a href="translate.rs.html#318-327">UnsafeFrom</a>&lt;gobject_ffi::<a href="../../gobject_sys/struct.GFlagsValue.html">GFlagsValue</a>&gt; <span class="kw">for </span><a href="#867">FlagsValue</a> {
-<a href=#961 id=961 data-nosnippet>961</a>    <span class="kw">unsafe fn </span>unsafe_from(g_value: gobject_ffi::<a href="../../gobject_sys/struct.GFlagsValue.html">GFlagsValue</a>) -&gt; <span class="self">Self </span>{
+<a href=#960 id=960 data-nosnippet>960</a><span class="kw">impl </span><a href="translate.rs.html#318-327">UnsafeFrom</a>&lt;gobject_ffi::GFlagsValue&gt; <span class="kw">for </span><a href="#867">FlagsValue</a> {
+<a href=#961 id=961 data-nosnippet>961</a>    <span class="kw">unsafe fn </span>unsafe_from(g_value: gobject_ffi::GFlagsValue) -&gt; <span class="self">Self </span>{
 <a href=#962 id=962 data-nosnippet>962</a>        <span class="kw">unsafe </span>{ <span class="self">Self</span>::<a href="#888-890">unsafe_from</a>(<a href="#961">g_value</a>) }
 <a href=#963 id=963 data-nosnippet>963</a>    }
 <a href=#964 id=964 data-nosnippet>964</a>}
@@ -1039,9 +1039,9 @@
 <a href=#966 id=966 data-nosnippet>966</a><span class="comment">// rustdoc-stripper-ignore-next
 <a href=#967 id=967 data-nosnippet>967</a></span><span class="doccomment">/// Define the zero value and the associated GLib type.
 <a href=#968 id=968 data-nosnippet>968</a></span><span class="kw">impl </span><a href="#1127-1130">EnumerationValue</a>&lt;<a href="#867">FlagsValue</a>&gt; <span class="kw">for </span><a href="#867">FlagsValue</a> {
-<a href=#969 id=969 data-nosnippet>969</a>    <span class="kw">type </span>GlibType = gobject_ffi::<a href="../../gobject_sys/struct.GFlagsValue.html">GFlagsValue</a>;
+<a href=#969 id=969 data-nosnippet>969</a>    <span class="kw">type </span>GlibType = gobject_ffi::GFlagsValue;
 <a href=#970 id=970 data-nosnippet>970</a>    <span class="kw">const </span>ZERO: <a href="#867">FlagsValue</a> = <span class="kw">unsafe </span>{
-<a href=#971 id=971 data-nosnippet>971</a>        <a href="#867">FlagsValue</a>::<a href="#888-890">unsafe_from</a>(gobject_ffi::<a href="../../gobject_sys/struct.GFlagsValue.html">GFlagsValue</a> {
+<a href=#971 id=971 data-nosnippet>971</a>        <a href="#867">FlagsValue</a>::<a href="#888-890">unsafe_from</a>(gobject_ffi::GFlagsValue {
 <a href=#972 id=972 data-nosnippet>972</a>            value: <span class="number">0</span>,
 <a href=#973 id=973 data-nosnippet>973</a>            value_name: ptr::<a href="https://doc.rust-lang.org/nightly/core/ptr/fn.null.html">null</a>(),
 <a href=#974 id=974 data-nosnippet>974</a>            value_nick: ptr::<a href="https://doc.rust-lang.org/nightly/core/ptr/fn.null.html">null</a>(),
