@@ -23,6 +23,18 @@ where
     })
 }
 
+fn own_lost_closure<F>(f: F) -> glib::Closure
+where
+    F: Fn(Option<DBusConnection>, &str) + 'static,
+{
+    glib::Closure::new_local(move |args| {
+        let conn = args[0].get::<Option<DBusConnection>>().unwrap();
+        let name = args[1].get::<&str>().unwrap();
+        f(conn, name);
+        None
+    })
+}
+
 fn appeared_closure<F>(f: F) -> glib::Closure
 where
     F: Fn(DBusConnection, &str, &str) + 'static,
@@ -38,10 +50,10 @@ where
 
 fn vanished_closure<F>(f: F) -> glib::Closure
 where
-    F: Fn(DBusConnection, &str) + 'static,
+    F: Fn(Option<DBusConnection>, &str) + 'static,
 {
     glib::Closure::new_local(move |args| {
-        let conn = args[0].get::<DBusConnection>().unwrap();
+        let conn = args[0].get::<Option<DBusConnection>>().unwrap();
         let name = args[1].get::<&str>().unwrap();
         f(conn, name);
         None
@@ -58,7 +70,7 @@ pub fn bus_own_name_on_connection<NameAcquired, NameLost>(
 ) -> OwnerId
 where
     NameAcquired: Fn(DBusConnection, &str) + 'static,
-    NameLost: Fn(DBusConnection, &str) + 'static,
+    NameLost: Fn(Option<DBusConnection>, &str) + 'static,
 {
     assert!(
         crate::dbus_is_name(name) && !crate::dbus_is_unique_name(name),
@@ -70,7 +82,7 @@ where
             name.to_glib_none().0,
             flags.into_glib(),
             own_closure(name_acquired).to_glib_none().0,
-            own_closure(name_lost).to_glib_none().0,
+            own_lost_closure(name_lost).to_glib_none().0,
         );
         OwnerId(NonZeroU32::new(id).expect("Failed to own D-Bus name"))
     }
@@ -131,7 +143,7 @@ pub fn bus_watch_name_on_connection<NameAppeared, NameVanished>(
 ) -> WatcherId
 where
     NameAppeared: Fn(DBusConnection, &str, &str) + 'static,
-    NameVanished: Fn(DBusConnection, &str) + 'static,
+    NameVanished: Fn(Option<DBusConnection>, &str) + 'static,
 {
     assert!(crate::dbus_is_name(name), "Invalid D-Bus name: {name}");
     unsafe {
@@ -156,7 +168,7 @@ pub fn bus_watch_name<NameAppeared, NameVanished>(
 ) -> WatcherId
 where
     NameAppeared: Fn(DBusConnection, &str, &str) + 'static,
-    NameVanished: Fn(DBusConnection, &str) + 'static,
+    NameVanished: Fn(Option<DBusConnection>, &str) + 'static,
 {
     assert!(crate::dbus_is_name(name), "Invalid D-Bus name: {name}");
     unsafe {
