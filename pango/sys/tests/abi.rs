@@ -615,6 +615,13 @@ const RUST_LAYOUTS: &[(&str, Layout)] = &[
         },
     ),
     (
+        "PangoSkipInk",
+        Layout {
+            size: size_of::<PangoSkipInk>(),
+            alignment: align_of::<PangoSkipInk>(),
+        },
+    ),
+    (
         "PangoStretch",
         Layout {
             size: size_of::<PangoStretch>(),
@@ -716,6 +723,7 @@ const RUST_CONSTANTS: &[(&str, &str)] = &[
     ("(gint) PANGO_ATTR_SHAPE", "14"),
     ("(gint) PANGO_ATTR_SHOW", "27"),
     ("(gint) PANGO_ATTR_SIZE", "7"),
+    ("(gint) PANGO_ATTR_SKIP_INK", "39"),
     ("(gint) PANGO_ATTR_STRETCH", "6"),
     ("(gint) PANGO_ATTR_STRIKETHROUGH", "12"),
     ("(gint) PANGO_ATTR_STRIKETHROUGH_COLOR", "19"),
@@ -940,11 +948,16 @@ const RUST_CONSTANTS: &[(&str, &str)] = &[
     ("(gint) PANGO_SCRIPT_WARANG_CITI", "110"),
     ("(gint) PANGO_SCRIPT_YI", "41"),
     ("(guint) PANGO_SHAPE_NONE", "0"),
+    ("(guint) PANGO_SHAPE_NOT_END_OF_PARAGRAPH", "8"),
+    ("(guint) PANGO_SHAPE_NOT_START_OF_PARAGRAPH", "4"),
     ("(guint) PANGO_SHAPE_ROUND_POSITIONS", "1"),
     ("(guint) PANGO_SHOW_IGNORABLES", "4"),
     ("(guint) PANGO_SHOW_LINE_BREAKS", "2"),
     ("(guint) PANGO_SHOW_NONE", "0"),
     ("(guint) PANGO_SHOW_SPACES", "1"),
+    ("(gint) PANGO_SKIP_INK_ALL", "2"),
+    ("(gint) PANGO_SKIP_INK_AUTO", "1"),
+    ("(gint) PANGO_SKIP_INK_NONE", "0"),
     ("(gint) PANGO_STRETCH_CONDENSED", "2"),
     ("(gint) PANGO_STRETCH_EXPANDED", "6"),
     ("(gint) PANGO_STRETCH_EXTRA_CONDENSED", "1"),

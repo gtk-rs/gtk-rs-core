@@ -66,6 +66,7 @@ int main() {
     printf("%s;%zu;%zu\n", "PangoScript", sizeof(PangoScript), alignof(PangoScript));
     printf("%s;%zu;%zu\n", "PangoShapeFlags", sizeof(PangoShapeFlags), alignof(PangoShapeFlags));
     printf("%s;%zu;%zu\n", "PangoShowFlags", sizeof(PangoShowFlags), alignof(PangoShowFlags));
+    printf("%s;%zu;%zu\n", "PangoSkipInk", sizeof(PangoSkipInk), alignof(PangoSkipInk));
     printf("%s;%zu;%zu\n", "PangoStretch", sizeof(PangoStretch), alignof(PangoStretch));
     printf("%s;%zu;%zu\n", "PangoStyle", sizeof(PangoStyle), alignof(PangoStyle));
     printf("%s;%zu;%zu\n", "PangoTabAlign", sizeof(PangoTabAlign), alignof(PangoTabAlign));

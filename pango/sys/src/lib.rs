@@ -78,6 +78,7 @@ pub const PANGO_ATTR_SENTENCE: PangoAttrType = 35;
 pub const PANGO_ATTR_BASELINE_SHIFT: PangoAttrType = 36;
 pub const PANGO_ATTR_FONT_SCALE: PangoAttrType = 37;
 pub const PANGO_ATTR_WIDTH: PangoAttrType = 38;
+pub const PANGO_ATTR_SKIP_INK: PangoAttrType = 39;
 
 pub type PangoBaselineShift = c_int;
 pub const PANGO_BASELINE_SHIFT_NONE: PangoBaselineShift = 0;
@@ -289,6 +290,11 @@ pub const PANGO_SCRIPT_MULTANI: PangoScript = 114;
 pub const PANGO_SCRIPT_OLD_HUNGARIAN: PangoScript = 115;
 pub const PANGO_SCRIPT_SIGNWRITING: PangoScript = 116;
 
+pub type PangoSkipInk = c_int;
+pub const PANGO_SKIP_INK_NONE: PangoSkipInk = 0;
+pub const PANGO_SKIP_INK_AUTO: PangoSkipInk = 1;
+pub const PANGO_SKIP_INK_ALL: PangoSkipInk = 2;
+
 pub type PangoStretch = c_int;
 pub const PANGO_STRETCH_ULTRA_CONDENSED: PangoStretch = 0;
 pub const PANGO_STRETCH_EXTRA_CONDENSED: PangoStretch = 1;
@@ -422,6 +428,8 @@ pub const PANGO_RENDER_COMPONENT_OVERLINE: PangoRenderComponent = 32;
 pub type PangoShapeFlags = c_uint;
 pub const PANGO_SHAPE_NONE: PangoShapeFlags = 0;
 pub const PANGO_SHAPE_ROUND_POSITIONS: PangoShapeFlags = 1;
+pub const PANGO_SHAPE_NOT_START_OF_PARAGRAPH: PangoShapeFlags = 4;
+pub const PANGO_SHAPE_NOT_END_OF_PARAGRAPH: PangoShapeFlags = 8;
 
 pub type PangoShowFlags = c_uint;
 pub const PANGO_SHOW_NONE: PangoShowFlags = 0;
@@ -1038,12 +1046,16 @@ impl ::std::fmt::Debug for PangoGlyphString {
 #[repr(C)]
 pub struct PangoGlyphVisAttr {
     pub is_cluster_start: c_uint,
+    pub unsafe_to_break: c_uint,
+    pub unsafe_to_concat: c_uint,
 }
 
 impl ::std::fmt::Debug for PangoGlyphVisAttr {
     fn fmt(&self, f: &mut ::std::fmt::Formatter) -> ::std::fmt::Result {
         f.debug_struct(&format!("PangoGlyphVisAttr @ {self:p}"))
             .field("is_cluster_start", &self.is_cluster_start)
+            .field("unsafe_to_break", &self.unsafe_to_break)
+            .field("unsafe_to_concat", &self.unsafe_to_concat)
             .finish()
     }
 }
@@ -1545,6 +1557,13 @@ unsafe extern "C" {
     pub fn pango_script_get_type() -> GType;
     pub fn pango_script_for_unichar(ch: u32) -> PangoScript;
     pub fn pango_script_get_sample_language(script: PangoScript) -> *mut PangoLanguage;
+
+    //=========================================================================
+    // PangoSkipInk
+    //=========================================================================
+    #[cfg(feature = "v1_59")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "v1_59")))]
+    pub fn pango_skip_ink_get_type() -> GType;
 
     //=========================================================================
     // PangoStretch
@@ -2865,6 +2884,9 @@ unsafe extern "C" {
     #[cfg(feature = "v1_44")]
     #[cfg_attr(docsrs, doc(cfg(feature = "v1_44")))]
     pub fn pango_attr_show_new(flags: PangoShowFlags) -> *mut PangoAttribute;
+    #[cfg(feature = "v1_59")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "v1_59")))]
+    pub fn pango_attr_skip_ink_new(skip_ink: PangoSkipInk) -> *mut PangoAttribute;
     pub fn pango_attr_stretch_new(stretch: PangoStretch) -> *mut PangoAttribute;
     pub fn pango_attr_strikethrough_color_new(
         red: u16,
@@ -2934,6 +2956,19 @@ unsafe extern "C" {
         length: c_int,
         attrs: *mut PangoAttrList,
         cached_iter: *mut PangoAttrIterator,
+    ) -> *mut glib::GList;
+    #[cfg(feature = "v1_59")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "v1_59")))]
+    pub fn pango_itemize_with_base_dir_and_embedding_levels(
+        context: *mut PangoContext,
+        base_dir: PangoDirection,
+        text: *const c_char,
+        start_index: c_int,
+        length: c_int,
+        attrs: *mut PangoAttrList,
+        cached_iter: *mut PangoAttrIterator,
+        embedding_levels: *const u8,
+        n_embedding_levels: c_int,
     ) -> *mut glib::GList;
     pub fn pango_log2vis_get_embedding_levels(
         text: *const c_char,
