@@ -163,13 +163,7 @@ pub union GTypeCValue {
 
 impl ::std::fmt::Debug for GTypeCValue {
     fn fmt(&self, f: &mut ::std::fmt::Formatter) -> ::std::fmt::Result {
-        f.debug_struct(&format!("GTypeCValue @ {self:p}"))
-            .field("v_int", unsafe { &self.v_int })
-            .field("v_long", unsafe { &self.v_long })
-            .field("v_int64", unsafe { &self.v_int64 })
-            .field("v_double", unsafe { &self.v_double })
-            .field("v_pointer", unsafe { &self.v_pointer })
-            .finish()
+        f.debug_struct(&format!("GTypeCValue @ {self:p}")).finish()
     }
 }
 
@@ -189,17 +183,7 @@ pub union GValue_data {
 
 impl ::std::fmt::Debug for GValue_data {
     fn fmt(&self, f: &mut ::std::fmt::Formatter) -> ::std::fmt::Result {
-        f.debug_struct(&format!("GValue_data @ {self:p}"))
-            .field("v_int", unsafe { &self.v_int })
-            .field("v_uint", unsafe { &self.v_uint })
-            .field("v_long", unsafe { &self.v_long })
-            .field("v_ulong", unsafe { &self.v_ulong })
-            .field("v_int64", unsafe { &self.v_int64 })
-            .field("v_uint64", unsafe { &self.v_uint64 })
-            .field("v_float", unsafe { &self.v_float })
-            .field("v_double", unsafe { &self.v_double })
-            .field("v_pointer", unsafe { &self.v_pointer })
-            .finish()
+        f.debug_struct(&format!("GValue_data @ {self:p}")).finish()
     }
 }
 
@@ -212,7 +196,6 @@ pub union GWeakRef_priv {
 impl ::std::fmt::Debug for GWeakRef_priv {
     fn fmt(&self, f: &mut ::std::fmt::Formatter) -> ::std::fmt::Result {
         f.debug_struct(&format!("GWeakRef_priv @ {self:p}"))
-            .field("p", unsafe { &self.p })
             .finish()
     }
 }
