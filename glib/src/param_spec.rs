@@ -613,7 +613,9 @@ pub trait ParamSpecBuilderExt<'a>: Sized {
     /// builders and should never be called from user code.
     ///
     /// Hooks are called in the order they were added.
-    fn add_build_hook(&mut self, hook: impl FnOnce(&ParamSpec) + 'static);
+    fn add_build_hook(&mut self, _hook: impl FnOnce(&ParamSpec) + 'static) {
+        unimplemented!()
+    }
 
     /// By default, the nickname of its redirect target will be used if it has one.
     /// Otherwise, `self.name` will be used.
