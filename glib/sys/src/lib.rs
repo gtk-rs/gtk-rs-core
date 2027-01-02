@@ -1130,20 +1130,7 @@ pub union GTokenValue {
 
 impl ::std::fmt::Debug for GTokenValue {
     fn fmt(&self, f: &mut ::std::fmt::Formatter) -> ::std::fmt::Result {
-        f.debug_struct(&format!("GTokenValue @ {self:p}"))
-            .field("v_symbol", unsafe { &self.v_symbol })
-            .field("v_identifier", unsafe { &self.v_identifier })
-            .field("v_binary", unsafe { &self.v_binary })
-            .field("v_octal", unsafe { &self.v_octal })
-            .field("v_int", unsafe { &self.v_int })
-            .field("v_int64", unsafe { &self.v_int64 })
-            .field("v_float", unsafe { &self.v_float })
-            .field("v_hex", unsafe { &self.v_hex })
-            .field("v_string", unsafe { &self.v_string })
-            .field("v_comment", unsafe { &self.v_comment })
-            .field("v_char", unsafe { &self.v_char })
-            .field("v_error", unsafe { &self.v_error })
-            .finish()
+        f.debug_struct(&format!("GTokenValue @ {self:p}")).finish()
     }
 }
 
@@ -1157,8 +1144,6 @@ pub union GVariantBuilder_u {
 impl ::std::fmt::Debug for GVariantBuilder_u {
     fn fmt(&self, f: &mut ::std::fmt::Formatter) -> ::std::fmt::Result {
         f.debug_struct(&format!("GVariantBuilder_u @ {self:p}"))
-            .field("s", unsafe { &self.s })
-            .field("x", unsafe { &self.x })
             .finish()
     }
 }
@@ -1173,8 +1158,6 @@ pub union GVariantDict_u {
 impl ::std::fmt::Debug for GVariantDict_u {
     fn fmt(&self, f: &mut ::std::fmt::Formatter) -> ::std::fmt::Result {
         f.debug_struct(&format!("GVariantDict_u @ {self:p}"))
-            .field("s", unsafe { &self.s })
-            .field("x", unsafe { &self.x })
             .finish()
     }
 }
